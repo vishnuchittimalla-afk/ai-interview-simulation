@@ -1,0 +1,19 @@
+# Installed dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environment and generated files
+.venv/
+__pycache__/
+*.py[cod]
+
+# Editor and operating system files
+.DS_Store
+.vscode/

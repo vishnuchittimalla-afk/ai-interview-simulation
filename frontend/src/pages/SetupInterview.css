@@ -1,0 +1,101 @@
+.setup-page {
+  min-height: 100vh;
+  padding: 70px 20px;
+  background-color: #f4f8f6;
+}
+
+.setup-container {
+  width: min(650px, 100%);
+  margin: 0 auto;
+  padding: 38px;
+  border-radius: 16px;
+  background-color: white;
+  box-shadow: 0 12px 30px rgba(21, 115, 71, 0.12);
+}
+
+.setup-label {
+  color: #157347;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.setup-container h2 {
+  margin-bottom: 10px;
+  font-size: 32px;
+}
+
+.setup-description {
+  color: #5d6b64;
+  line-height: 1.6;
+}
+
+.form-group {
+  margin-top: 28px;
+}
+
+.form-group label,
+.field-label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.form-group select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #c8d5cd;
+  border-radius: 8px;
+  background-color: white;
+  font-size: 16px;
+}
+
+.difficulty-options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.difficulty {
+  padding: 10px 15px;
+  border: 1px solid #c8d5cd;
+  border-radius: 8px;
+  background-color: white;
+  cursor: pointer;
+}
+
+.difficulty.active {
+  border-color: #157347;
+  background-color: #e4f5ea;
+  color: #157347;
+  font-weight: bold;
+}
+
+.selection-summary {
+  margin: 30px 0 20px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #edf8f1;
+}
+
+.selection-summary p {
+  margin: 8px 0 0;
+  color: #4d5d54;
+  line-height: 1.6;
+}
+
+.continue-button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background-color: #157347;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.continue-button:hover {
+  background-color: #0e5735;
+}

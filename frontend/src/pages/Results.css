@@ -1,0 +1,146 @@
+.results-page {
+  min-height: 100vh;
+  padding: 70px 20px;
+  background-color: #f4f8f6;
+}
+
+.results-container {
+  width: min(850px, 100%);
+  margin: 0 auto;
+  padding: 38px;
+  border-radius: 16px;
+  background-color: white;
+  box-shadow: 0 12px 30px rgba(21, 115, 71, 0.12);
+}
+
+.results-label {
+  color: #157347;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.results-container h2 {
+  margin: 10px 0;
+  font-size: 36px;
+}
+
+.results-description {
+  color: #5d6b64;
+  line-height: 1.6;
+}
+
+.overall-score {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 30px 0 20px;
+  padding: 22px;
+  border-radius: 12px;
+  background-color: #e4f5ea;
+  color: #135c39;
+}
+
+.overall-score span {
+  font-weight: bold;
+}
+
+.overall-score strong {
+  font-size: 28px;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.score-card {
+  padding: 18px;
+  border: 1px solid #d7e2db;
+  border-radius: 10px;
+}
+
+.score-card span,
+.score-card strong {
+  display: block;
+}
+
+.score-card span {
+  color: #5d6b64;
+  font-size: 13px;
+}
+
+.score-card strong {
+  margin: 8px 0;
+  color: #157347;
+  font-size: 22px;
+}
+
+.score-card p {
+  margin: 0;
+  color: #69776f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.feedback-box {
+  margin-top: 22px;
+  padding: 20px;
+  border-left: 4px solid #157347;
+  border-radius: 8px;
+  background-color: #f1f8f3;
+}
+
+.feedback-box h3 {
+  margin: 0 0 8px;
+}
+
+.feedback-box p {
+  margin: 0;
+  color: #52635a;
+  line-height: 1.6;
+}
+
+.restart-button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background-color: #157347;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.restart-button:hover {
+  background-color: #0e5735;
+}
+
+@media (max-width: 650px) {
+  .results-container {
+    padding: 25px 20px;
+  }
+
+  .score-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.api-status {
+  margin: 0;
+  color: #157347;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.api-error {
+  padding: 14px;
+  border-radius: 8px;
+  background-color: #fff0f0;
+  color: #a02c2c;
+  text-align: center;
+}

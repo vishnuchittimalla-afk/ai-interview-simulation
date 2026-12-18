@@ -1,10 +1,15 @@
+
 import { useState } from "react";
+
 import "./App.css";
+
 import SetupInterview from "./pages/SetupInterview";
 import Interview from "./pages/Interview";
 import Results from "./pages/Results";
 
+
 function App() {
+
   const [currentPage, setCurrentPage] = useState("home");
 
   const [settings, setSettings] = useState({
@@ -12,44 +17,68 @@ function App() {
     difficulty: "Beginner",
   });
 
-  const [answer,setAnswer] = useState("")
+  const [assessment, setAssessment] = useState(null);
 
+
+  // Start a new interview
   function startInterview(selectedSettings) {
     setSettings(selectedSettings);
+    setAssessment(null);
     setCurrentPage("interview");
   }
 
-  function submitAnswer(userAnswer) {
-  setAnswer(userAnswer);
-  setCurrentPage("results");
-}
 
-if (currentPage === "results") {
-  return (
-    <Results
-      settings={settings}
-      answer={answer}
-      onRestart={() => setCurrentPage("home")}
-    />
-  );
-}
-
-  if (currentPage === "setup") {
-    return <SetupInterview onStartInterview={startInterview} />;
+  // Receive completed assessment
+  function completeAssessment(assessmentData) {
+    setAssessment(assessmentData);
+    setCurrentPage("results");
   }
 
+
+  // Restart application
+  function restartInterview() {
+    setAssessment(null);
+    setCurrentPage("home");
+  }
+
+
+  // Results page
+  if (currentPage === "results" && assessment) {
+    return (
+      <Results
+        assessment={assessment}
+        onRestart={restartInterview}
+      />
+    );
+  }
+
+
+  // Setup page
+  if (currentPage === "setup") {
+    return (
+      <SetupInterview
+        onStartInterview={startInterview}
+      />
+    );
+  }
+
+
+  // Interview page
   if (currentPage === "interview") {
     return (
       <Interview
         settings={settings}
         onBack={() => setCurrentPage("setup")}
-        onSubmit = {submitAnswer}
+        onSubmit={completeAssessment}
       />
     );
   }
 
+
+  // Home page
   return (
     <div className="app">
+
       <header className="navbar">
         <h1>InterviewAI</h1>
 
@@ -61,8 +90,12 @@ if (currentPage === "results") {
       </header>
 
       <main className="hero" id="home">
+
         <div className="hero-content">
-          <p className="tag">AI-POWERED MOCK INTERVIEWS</p>
+
+          <p className="tag">
+            AI-POWERED MOCK INTERVIEWS
+          </p>
 
           <h2>
             Practice interviews.
@@ -71,8 +104,9 @@ if (currentPage === "results") {
           </h2>
 
           <p className="description">
-            Prepare for job interviews with personalized questions, AI-based
-            response assessment, and clear suggestions for improvement.
+            Prepare for job interviews with personalized
+            questions, AI-based response assessment,
+            and clear suggestions for improvement.
           </p>
 
           <button
@@ -81,18 +115,25 @@ if (currentPage === "results") {
           >
             Start Practice Interview
           </button>
+
         </div>
 
         <div className="hero-card">
+
           <span className="card-icon">🤖</span>
+
           <h3>Your AI Interview Coach</h3>
 
           <p>
-            Choose a role, answer questions, and receive feedback on clarity,
-            relevance, correctness, and completeness.
+            Choose a role, answer questions, and receive
+            feedback on clarity, relevance, correctness,
+            and completeness.
           </p>
+
         </div>
+
       </main>
+
     </div>
   );
 }

@@ -1,9 +1,7 @@
-
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ||
   "http://localhost:3000"
 ).replace(/\/+$/, "");
-
 
 // ==========================================
 // COMMON RESPONSE HANDLER
@@ -26,44 +24,19 @@ async function handleResponse(response) {
   return data;
 }
 
-
 // ==========================================
-// GET INTERVIEW QUESTIONS
-// ==========================================
-
-export async function getQuestions(role, signal) {
-  const response = await fetch(
-    `${API_BASE_URL}/api/questions?role=${encodeURIComponent(role)}`,
-    {
-      signal,
-    }
-  );
-
-  const data = await handleResponse(response);
-
-  if (
-    !Array.isArray(data.questions) ||
-    data.questions.length === 0
-  ) {
-    throw new Error("No interview questions are available.");
-  }
-
-  return data.questions;
-}
-
-
-// ==========================================
-// SUBMIT ANSWER FOR ASSESSMENT
+// REUSABLE POST REQUEST
 // ==========================================
 
-export async function getAssessment(
-  settings,
-  question,
-  answer
+async function postRequest(
+  endpoint,
+  payload,
+  timeout,
+  operation
 ) {
   try {
     const response = await fetch(
-      `${API_BASE_URL}/api/assessments`,
+      `${API_BASE_URL}${endpoint}`,
       {
         method: "POST",
 
@@ -71,26 +44,22 @@ export async function getAssessment(
           "Content-Type": "application/json",
         },
 
-        body: JSON.stringify({
-          role: settings.role,
-          difficulty: settings.difficulty,
-          question,
-          answer,
-        }),
+        body: JSON.stringify(payload),
 
-        signal: AbortSignal.timeout(120000),
+        signal: AbortSignal.timeout(timeout),
       }
     );
 
     return await handleResponse(response);
 
   } catch (error) {
+
     if (
       error.name === "TimeoutError" ||
       error.name === "AbortError"
     ) {
       throw new Error(
-        "The assessment timed out. Please try again.",
+        `${operation} timed out. Please try again.`,
         { cause: error }
       );
     }
@@ -104,4 +73,97 @@ export async function getAssessment(
 
     throw error;
   }
+}
+
+// ==========================================
+// LEGACY QUESTION ENDPOINT
+// ==========================================
+
+export async function getQuestions(role, signal) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/questions?role=${encodeURIComponent(role)}`,
+    { signal }
+  );
+
+  const data = await handleResponse(response);
+
+  if (
+    !Array.isArray(data.questions) ||
+    data.questions.length === 0
+  ) {
+    throw new Error(
+      "No interview questions are available."
+    );
+  }
+
+  return data.questions;
+}
+
+// ==========================================
+// AI QUESTION GENERATION
+// ==========================================
+
+export async function generateQuestions(settings) {
+
+  const data = await postRequest(
+    "/api/questions/generate",
+
+    {
+      role: settings.role,
+      skills: settings.skills,
+      difficulty: settings.difficulty,
+      question_count: settings.questionCount,
+    },
+
+    135000,
+
+    "Question generation"
+  );
+
+  // Validate the generated question list
+
+  if (
+    !Array.isArray(data.questions) ||
+    data.questions.length !== settings.questionCount ||
+    data.questions.some(
+      (item, index) =>
+        !item ||
+        item.id !== index + 1 ||
+        !settings.skills.includes(item.skill) ||
+        typeof item.question !== "string" ||
+        !item.question.trim()
+    )
+  ) {
+    throw new Error(
+      "The server returned invalid interview questions."
+    );
+  }
+
+  return data.questions;
+}
+
+// ==========================================
+// SUBMIT ANSWER FOR ASSESSMENT
+// ==========================================
+
+export async function getAssessment(
+  settings,
+  question,
+  answer
+) {
+
+  return postRequest(
+    "/api/assessments",
+
+    {
+      role: settings.role,
+      difficulty: settings.difficulty,
+      question,
+      answer,
+    },
+
+    120000,
+
+    "Answer assessment"
+  );
 }

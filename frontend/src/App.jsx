@@ -13,9 +13,12 @@ function App() {
   const [currentPage, setCurrentPage] = useState("home");
 
   const [settings, setSettings] = useState({
-    role: "Frontend Developer",
-    difficulty: "Beginner",
-  });
+  role: "Software Development Engineer",
+  skills: [],
+  difficulty: "Beginner",
+  questionCount: 5,
+  questions: [],
+});
 
   const [assessment, setAssessment] = useState(null);
 

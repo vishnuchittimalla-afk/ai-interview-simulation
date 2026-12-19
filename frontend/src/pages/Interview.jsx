@@ -1,83 +1,37 @@
-
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import "./Interview.css";
 
 import {
-  getQuestions,
   getAssessment,
 } from "../services/interviewApi";
 
 
 function Interview({ settings, onBack, onSubmit }) {
 
+  // ==========================================
+  // INTERVIEW STATE
+  // ==========================================
+
   const [answer, setAnswer] = useState("");
-
-  const [questions, setQuestions] = useState([]);
-
-  const [loading, setLoading] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
 
-  const [questionError, setQuestionError] = useState("");
-
-  const [assessmentError, setAssessmentError] = useState("");
-
-  const [reloadKey, setReloadKey] = useState(0);
+  const [assessmentError, setAssessmentError] =
+    useState("");
 
   const submissionLock = useRef(false);
 
-
   // ==========================================
-  // LOAD INTERVIEW QUESTIONS
+  // GENERATED QUESTIONS
   // ==========================================
 
-  useEffect(() => {
+  const questions = settings.questions ?? [];
 
-    const controller = new AbortController();
+  // Phase 4.7 integration test:
+  // Assess the first generated question.
 
-    async function loadQuestions() {
-
-      try {
-        setLoading(true);
-        setQuestionError("");
-
-        const backendQuestions = await getQuestions(
-          settings.role,
-          controller.signal
-        );
-
-        if (!controller.signal.aborted) {
-          setQuestions(backendQuestions);
-        }
-
-      } catch (error) {
-
-        if (!controller.signal.aborted) {
-          setQuestionError(
-            error.message || "Could not load questions."
-          );
-        }
-
-      } finally {
-
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-
-      }
-    }
-
-    loadQuestions();
-
-    return () => controller.abort();
-
-  }, [settings.role, reloadKey]);
-
-
-  // Currently assess one question per attempt
-  const question = questions[0];
-
+  const currentQuestion = questions[0];
 
   // ==========================================
   // SUBMIT ANSWER
@@ -88,7 +42,7 @@ function Interview({ settings, onBack, onSubmit }) {
     if (
       submissionLock.current ||
       !answer.trim() ||
-      !question
+      !currentQuestion
     ) {
       return;
     }
@@ -96,13 +50,14 @@ function Interview({ settings, onBack, onSubmit }) {
     submissionLock.current = true;
 
     setSubmitting(true);
+
     setAssessmentError("");
 
     try {
 
       const assessment = await getAssessment(
         settings,
-        question,
+        currentQuestion.question,
         answer.trim()
       );
 
@@ -111,23 +66,24 @@ function Interview({ settings, onBack, onSubmit }) {
     } catch (error) {
 
       setAssessmentError(
-        error.message || "Could not assess your answer."
+        error.message ||
+        "Could not assess your answer."
       );
 
     } finally {
 
       submissionLock.current = false;
-      setSubmitting(false);
 
+      setSubmitting(false);
     }
   }
-
 
   // ==========================================
   // USER INTERFACE
   // ==========================================
 
   return (
+
     <main className="interview-page">
 
       <section className="interview-container">
@@ -141,49 +97,45 @@ function Interview({ settings, onBack, onSubmit }) {
         </button>
 
         <p className="interview-label">
-          QUESTION 1 OF 1
+          AI-GENERATED QUESTION — PREVIEW
         </p>
 
-        <div className="progress-bar">
-          <div
-            className="progress-fill"
-            style={{ width: "100%" }}
-          ></div>
-        </div>
-
         <div className="interview-details">
+
           <span>{settings.role}</span>
+
           <span>{settings.difficulty}</span>
+
+          {currentQuestion && (
+            <span>{currentQuestion.skill}</span>
+          )}
+
         </div>
 
+        {!currentQuestion && (
 
-        {loading && (
-          <p className="api-status" role="status">
-            Loading question from backend...
+          <p
+            className="api-error"
+            role="alert"
+          >
+            No interview questions are available.
+            Return to setup and generate a new interview.
           </p>
+
         )}
 
+        {currentQuestion && (
 
-        {questionError && (
           <>
-            <p className="api-error" role="alert">
-              {questionError}
+
+            <p className="question-help">
+              {questions.length} questions generated.
+              Currently previewing the first question.
             </p>
 
-            <button
-              className="submit-button"
-              onClick={() => setReloadKey((value) => value + 1)}
-            >
-              Retry loading questions
-            </button>
-          </>
-        )}
-
-
-        {!loading && !questionError && question && (
-          <>
-
-            <h2>{question}</h2>
+            <h2>
+              {currentQuestion.question}
+            </h2>
 
             <p className="question-help">
               Write your answer below. Try to explain
@@ -217,24 +169,27 @@ function Interview({ settings, onBack, onSubmit }) {
                 }
                 onClick={handleSubmit}
               >
+
                 {submitting
                   ? "Assessing your answer..."
                   : "Submit Answer →"}
+
               </button>
 
             </div>
 
-
             {submitting && (
+
               <div
                 className="assessment-loading"
                 role="status"
                 aria-live="polite"
               >
 
-                <div className="assessment-spinner"></div>
+                <div className="assessment-spinner" />
 
                 <div>
+
                   <strong>
                     AI is evaluating your response
                   </strong>
@@ -244,19 +199,26 @@ function Interview({ settings, onBack, onSubmit }) {
                     clarity and completeness.
                     Please wait.
                   </p>
+
                 </div>
 
               </div>
+
             )}
 
-
             {assessmentError && (
-              <p className="api-error" role="alert">
+
+              <p
+                className="api-error"
+                role="alert"
+              >
                 {assessmentError}
               </p>
+
             )}
 
           </>
+
         )}
 
       </section>

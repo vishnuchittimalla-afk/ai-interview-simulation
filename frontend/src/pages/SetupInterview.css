@@ -1,16 +1,17 @@
 .setup-page {
   min-height: 100vh;
-  padding: 70px 20px;
+  padding: 60px 20px;
   background-color: #f4f8f6;
 }
 
 .setup-container {
-  width: min(650px, 100%);
+  width: min(850px, 100%);
   margin: 0 auto;
   padding: 38px;
   border-radius: 16px;
   background-color: white;
   box-shadow: 0 12px 30px rgba(21, 115, 71, 0.12);
+  box-sizing: border-box;
 }
 
 .setup-label {
@@ -22,7 +23,7 @@
 
 .setup-container h2 {
   margin-bottom: 10px;
-  font-size: 32px;
+  font-size: clamp(26px, 4vw, 32px);
 }
 
 .setup-description {
@@ -48,33 +49,150 @@
   border-radius: 8px;
   background-color: white;
   font-size: 16px;
+  box-sizing: border-box;
 }
 
-.difficulty-options {
+.field-help {
+  margin: 0 0 18px;
+  color: #637169;
+  font-size: 14px;
+}
+
+/* SKILL SELECTION */
+
+.skill-heading {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
+  gap: 10px;
 }
 
-.difficulty {
-  padding: 10px 15px;
+.skill-counter {
+  color: #157347;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.skill-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.skill-category h4 {
+  margin: 0 0 10px;
+  color: #4d5d54;
+  font-size: 14px;
+}
+
+.skill-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-button {
+  padding: 9px 13px;
   border: 1px solid #c8d5cd;
-  border-radius: 8px;
+  border-radius: 20px;
   background-color: white;
+  color: #34483b;
+  font-size: 13px;
   cursor: pointer;
+  transition: background-color 0.2s;
 }
 
-.difficulty.active {
+.skill-button:hover:not(:disabled) {
+  border-color: #157347;
+  background-color: #f0f8f3;
+}
+
+.skill-button.selected {
   border-color: #157347;
   background-color: #e4f5ea;
   color: #157347;
   font-weight: bold;
 }
 
+/* DIFFICULTY SELECTION */
+
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.difficulty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #c8d5cd;
+  border-radius: 10px;
+  background-color: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.difficulty-card strong {
+  font-size: 15px;
+}
+
+.difficulty-card span {
+  color: #637169;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.difficulty-card.active {
+  border-color: #157347;
+  background-color: #e4f5ea;
+  color: #157347;
+}
+
+/* QUESTION COUNT */
+
+.question-count-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.count-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 16px;
+  border: 1px solid #c8d5cd;
+  border-radius: 10px;
+  background-color: white;
+  cursor: pointer;
+}
+
+.count-button strong {
+  font-size: 24px;
+}
+
+.count-button span {
+  color: #637169;
+  font-size: 13px;
+}
+
+.count-button.active {
+  border-color: #157347;
+  background-color: #e4f5ea;
+  color: #157347;
+}
+
+/* SUMMARY */
+
 .selection-summary {
   margin: 30px 0 20px;
-  padding: 16px;
-  border-radius: 8px;
+  padding: 18px;
+  border-radius: 10px;
   background-color: #edf8f1;
 }
 
@@ -82,11 +200,14 @@
   margin: 8px 0 0;
   color: #4d5d54;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
+
+/* SUBMIT BUTTON */
 
 .continue-button {
   width: 100%;
-  padding: 14px;
+  padding: 15px;
   border: none;
   border-radius: 8px;
   background-color: #157347;
@@ -96,6 +217,101 @@
   cursor: pointer;
 }
 
-.continue-button:hover {
+.continue-button:hover:not(:disabled) {
   background-color: #0e5735;
+}
+
+.setup-page button:disabled,
+.setup-page select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.setup-page button:focus-visible,
+.setup-page select:focus-visible {
+  outline: 3px solid #8fc8a6;
+  outline-offset: 3px;
+}
+
+/* ERROR STATE */
+
+.generation-error {
+  margin-bottom: 20px;
+  padding: 14px;
+  border-radius: 8px;
+  background-color: #fff0f0;
+  color: #a02c2c;
+  line-height: 1.5;
+}
+
+/* LOADING STATE */
+
+.generation-loading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid #d7e2db;
+  border-radius: 12px;
+  background-color: #f1f8f3;
+  color: #135c39;
+}
+
+.generation-loading p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.generation-spinner {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 3px solid #d7e2db;
+  border-top-color: #157347;
+  border-radius: 50%;
+  animation: generation-spin 0.8s linear infinite;
+}
+
+@keyframes generation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+  .setup-page {
+    padding: 25px 12px;
+  }
+
+  .setup-container {
+    padding: 25px 20px;
+  }
+
+  .difficulty-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .question-count-options {
+    gap: 8px;
+  }
+
+  .count-button {
+    padding: 12px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .generation-spinner {
+    animation: none;
+  }
+
+  .skill-button {
+    transition: none;
+  }
 }

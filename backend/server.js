@@ -2,9 +2,14 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-
+import mongoose from "mongoose";
 import connectDatabase from "./config/db.js";
 import InterviewAttempt from "./models/InterviewAttempt.js";
+import {
+  generateQuestions,
+  AIServiceError,
+} from "./services/aiService.js";
+
 
 
 // ==========================================
@@ -95,7 +100,7 @@ app.get("/api/questions", (request, response) => {
 
   const role =
     typeof requestedRole === "string" &&
-    Object.hasOwn(questions, requestedRole)
+      Object.hasOwn(questions, requestedRole)
       ? requestedRole
       : "Frontend Developer";
 
@@ -104,6 +109,188 @@ app.get("/api/questions", (request, response) => {
     questions: questions[role],
   });
 });
+
+
+// ==========================================
+// AI QUESTION GENERATION ENDPOINT
+// ==========================================
+
+app.post(
+  "/api/questions/generate",
+  async (request, response) => {
+
+    const {
+      role,
+      skills,
+      difficulty,
+      question_count = 5,
+    } = request.body ?? {};
+
+
+    // ======================================
+    // VALIDATE JOB ROLE
+    // ======================================
+
+    if (
+      typeof role !== "string" ||
+      role.trim().length < 2 ||
+      role.trim().length > 100
+    ) {
+      return response.status(400).json({
+        message: "A valid job role is required.",
+      });
+    }
+
+
+    // ======================================
+    // VALIDATE SELECTED SKILLS
+    // ======================================
+
+    if (
+      !Array.isArray(skills) ||
+      skills.length < 1 ||
+      skills.length > 5
+    ) {
+      return response.status(400).json({
+        message: "Select between 1 and 5 skills.",
+      });
+    }
+
+    const invalidSkill = skills.some(
+      (skill) =>
+        typeof skill !== "string" ||
+        skill.trim().length < 1 ||
+        skill.trim().length > 80
+    );
+
+    if (invalidSkill) {
+      return response.status(400).json({
+        message: "Every skill must be a valid string.",
+      });
+    }
+
+    const normalizedSkills = skills.map(
+      (skill) => skill.trim()
+    );
+
+    const uniqueSkills = new Set(
+      normalizedSkills.map(
+        (skill) => skill.toLowerCase()
+      )
+    );
+
+    if (
+      uniqueSkills.size !== normalizedSkills.length
+    ) {
+      return response.status(400).json({
+        message: "Duplicate skills are not allowed.",
+      });
+    }
+
+
+    // ======================================
+    // VALIDATE DIFFICULTY
+    // ======================================
+
+    const allowedDifficulties = [
+      "Beginner",
+      "Intermediate",
+      "Advanced",
+    ];
+
+    if (
+      !allowedDifficulties.includes(difficulty)
+    ) {
+      return response.status(400).json({
+        message: "Invalid interview difficulty.",
+      });
+    }
+
+
+    // ======================================
+    // VALIDATE QUESTION COUNT
+    // ======================================
+
+    const allowedQuestionCounts = [3, 5, 10];
+
+    if (
+      !allowedQuestionCounts.includes(question_count)
+    ) {
+      return response.status(400).json({
+        message: "Question count must be 3, 5 or 10.",
+      });
+    }
+
+
+    // ======================================
+    // GENERATE QUESTIONS
+    // ======================================
+
+    try {
+
+      const configuration = {
+        role: role.trim(),
+        skills: normalizedSkills,
+        difficulty,
+        question_count,
+      };
+
+      const result = await generateQuestions(
+        configuration
+      );
+
+
+      // Basic upstream response validation
+
+      if (
+        !result ||
+        !Array.isArray(result.questions) ||
+        result.questions.length !== question_count ||
+        result.questions.some(
+          (item, index) =>
+            !item ||
+            item.id !== index + 1 ||
+            !normalizedSkills.includes(item.skill) ||
+            typeof item.question !== "string" ||
+            !item.question.trim()
+        )
+      ) {
+        throw new AIServiceError(
+          "Invalid question generation response.",
+          502
+        );
+      }
+
+
+      return response.status(200).json({
+        role: configuration.role,
+        skills: configuration.skills,
+        difficulty: configuration.difficulty,
+        question_count: configuration.question_count,
+        questions: result.questions,
+      });
+
+    } catch (error) {
+
+      if (error instanceof AIServiceError) {
+        return response.status(
+          error.statusCode
+        ).json({
+          message: error.message,
+        });
+      }
+
+      console.error(
+        "Unexpected question generation error:",
+        error.message
+      );
+
+      return response.status(500).json({
+        message: "An unexpected error occurred.",
+      });
+    }
+  }
+);
 
 
 // ==========================================
@@ -327,6 +514,10 @@ app.post("/api/assessments", async (request, response) => {
   // ----------------------------------------
 
   try {
+    console.log(
+      "MongoDB connection state:",
+      mongoose.connection.readyState
+    );
     const savedAttempt = await InterviewAttempt.create({
       role: assessmentRequest.role,
       difficulty: assessmentRequest.difficulty,
@@ -392,10 +583,24 @@ app.post("/api/assessments", async (request, response) => {
     });
 
   } catch (error) {
-    console.error(
-      "Database persistence error:",
-      error.message
-    );
+    console.error("\n========== DATABASE ERROR ==========");
+
+    console.error("Error name:", error.name);
+    console.error("Error message:", error.message);
+    console.error("Error code:", error.code);
+    console.error("Stack trace:", error.stack);
+
+    // Mongoose validation errors
+    if (error.name === "ValidationError") {
+      for (const [field, details] of Object.entries(
+        error.errors || {}
+      )) {
+        console.error(`Invalid field: ${field}`);
+        console.error(`Reason: ${details.message}`);
+      }
+    }
+
+    console.error("====================================\n");
 
     return response.status(500).json({
       message:

@@ -1,77 +1,415 @@
+import { useState } from "react";
 
 import "./Results.css";
 
+import {
+  getPerformanceLevel,
+  formatScore,
+  formatDuration,
+  formatDate,
+} from "../utils/resultUtils";
 
-const SCORE_PARAMETERS = [
+
+// ==========================================
+// METRIC CONFIGURATION
+// ==========================================
+
+const METRICS = [
   {
     key: "correctness",
-    label: "Technical Correctness",
+    label: "Correctness",
     weight: 35,
-    description: "Technical accuracy and understanding.",
+    description:
+      "Technical accuracy of your responses.",
   },
   {
     key: "relevance",
     label: "Relevance",
     weight: 25,
-    description: "How directly your answer addresses the question.",
+    description:
+      "How closely your answers address the questions.",
   },
   {
     key: "clarity",
     label: "Clarity",
     weight: 20,
-    description: "How clearly you communicate your ideas.",
+    description:
+      "How clearly and logically you communicate.",
   },
   {
     key: "completeness",
     label: "Completeness",
     weight: 20,
-    description: "Coverage of important concepts and details.",
+    description:
+      "How thoroughly you cover the required concepts.",
   },
 ];
 
 
-function getPerformanceLabel(score) {
+// ==========================================
+// CIRCULAR SCORE COMPONENT
+// ==========================================
 
-  if (score >= 90) return "Excellent performance";
+function ScoreCircle({ score }) {
 
-  if (score >= 75) return "Strong performance";
+  const performance = getPerformanceLevel(score);
 
-  if (score >= 60) return "Good effort";
+  const safeScore = Math.max(
+    0,
+    Math.min(100, score)
+  );
 
-  if (score >= 40) return "Needs improvement";
+  return (
 
-  return "Keep practicing";
+    <div
+      className="result-score-circle"
+      style={{
+        "--score-color": performance.color,
+        "--score-progress": `${safeScore}%`,
+      }}
+      role="img"
+      aria-label={`Overall interview score: ${formatScore(score)} out of 100`}
+    >
+
+      <div className="result-score-circle-inner">
+
+        <strong>
+          {formatScore(score)}
+        </strong>
+
+        <span>out of 100</span>
+
+      </div>
+
+    </div>
+  );
 }
 
 
-function getScoreClass(score) {
+// ==========================================
+// SCORE BAR COMPONENT
+// ==========================================
 
-  if (score >= 75) return "score-high";
+function ScoreBar({ label, score }) {
 
-  if (score >= 40) return "score-medium";
+  const hasScore =
+    typeof score === "number" &&
+    Number.isFinite(score);
 
-  return "score-low";
+  const safeScore = hasScore
+    ? Math.max(0, Math.min(100, score))
+    : 0;
+
+  const color = hasScore
+    ? getPerformanceLevel(score).color
+    : "#cbd5e1";
+
+  return (
+
+    <div className="result-score-bar">
+
+      <div className="result-score-bar-heading">
+
+        <span>{label}</span>
+
+        <strong>
+          {hasScore
+            ? `${formatScore(score)}/100`
+            : "Not assessed"}
+        </strong>
+
+      </div>
+
+      <div
+        className="result-score-track"
+        role={hasScore ? "progressbar" : undefined}
+        aria-label={label}
+        aria-valuemin={hasScore ? 0 : undefined}
+        aria-valuemax={hasScore ? 100 : undefined}
+        aria-valuenow={hasScore ? safeScore : undefined}
+      >
+
+        <div
+          className="result-score-fill"
+          style={{
+            width: `${safeScore}%`,
+            backgroundColor: color,
+          }}
+        />
+
+      </div>
+
+    </div>
+  );
 }
 
 
-function Results({ assessment, onRestart }) {
+// ==========================================
+// QUESTION ANALYSIS CARD
+// ==========================================
 
-  if (!assessment) {
+function QuestionCard({
+  assessment,
+  expanded,
+  onToggle,
+}) {
+
+  const performance = getPerformanceLevel(
+    assessment.overallScore
+  );
+
+  const strengths = assessment.strengths ?? [];
+
+  const suggestions = assessment.suggestions ?? [];
+
+  const contentId =
+    `question-analysis-${assessment.questionId}`;
+
+  return (
+
+    <article className="result-question-card">
+
+      {/* QUESTION HEADER */}
+
+      <button
+        type="button"
+        className="result-question-toggle"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls={contentId}
+      >
+
+        <div className="result-question-title">
+
+          <span className="result-question-number">
+
+            Question {assessment.questionId}
+
+          </span>
+
+          <span className="result-skill-tag">
+
+            {assessment.skill}
+
+          </span>
+
+          <h3>{assessment.question}</h3>
+
+        </div>
+
+
+        <div className="result-question-score">
+
+          <strong
+            style={{
+              color: performance.color,
+            }}
+          >
+
+            {formatScore(assessment.overallScore)}
+
+          </strong>
+
+          <span>/100</span>
+
+          <span
+            className="result-expand-icon"
+            aria-hidden="true"
+          >
+
+            {expanded ? "−" : "+"}
+
+          </span>
+
+        </div>
+
+      </button>
+
+
+      {/* EXPANDED QUESTION DETAILS */}
+
+      <div
+        id={contentId}
+        hidden={!expanded}
+      >
+
+        <div className="result-question-body">
+
+          {/* CANDIDATE ANSWER */}
+
+          <div className="result-answer-section">
+
+            <h4>Your Answer</h4>
+
+            <p className="result-answer-text">
+
+              {assessment.answer}
+
+            </p>
+
+            <span className="result-muted-text">
+
+              {assessment.wordCount} words
+
+            </span>
+
+          </div>
+
+
+          {/* INDIVIDUAL METRICS */}
+
+          <div className="result-question-metrics">
+
+            {METRICS.map((metric) => (
+
+              <ScoreBar
+                key={metric.key}
+                label={metric.label}
+                score={
+                  assessment.scores?.[metric.key]
+                }
+              />
+
+            ))}
+
+          </div>
+
+
+          {/* AI FEEDBACK */}
+
+          <div className="result-feedback-box">
+
+            <h4>AI Assessment Feedback</h4>
+
+            <p>{assessment.feedback}</p>
+
+          </div>
+
+
+          {/* STRENGTHS AND SUGGESTIONS */}
+
+          <div className="result-feedback-grid">
+
+            <div className="result-strengths-box">
+
+              <h4>Strengths</h4>
+
+              {strengths.length > 0 ? (
+
+                <ul>
+
+                  {strengths.map((strength, index) => (
+
+                    <li key={index}>
+
+                      {strength}
+
+                    </li>
+
+                  ))}
+
+                </ul>
+
+              ) : (
+
+                <p>
+
+                  No specific strengths were identified
+                  in this response.
+
+                </p>
+
+              )}
+
+            </div>
+
+
+            <div className="result-suggestions-box">
+
+              <h4>Areas for Improvement</h4>
+
+              {suggestions.length > 0 ? (
+
+                <ul>
+
+                  {suggestions.map((suggestion, index) => (
+
+                    <li key={index}>
+
+                      {suggestion}
+
+                    </li>
+
+                  ))}
+
+                </ul>
+
+              ) : (
+
+                <p>
+
+                  No improvement suggestions available.
+
+                </p>
+
+              )}
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </article>
+  );
+}
+
+
+// ==========================================
+// MAIN RESULTS COMPONENT
+// ==========================================
+
+function Results({ session, onRestart }) {
+
+  const [expandedQuestions, setExpandedQuestions] =
+    useState([]);
+
+
+  // ========================================
+  // MISSING SESSION HANDLING
+  // ========================================
+
+  if (!session) {
+
     return (
+
       <main className="results-page">
 
         <section className="results-container">
 
-          <p className="api-error">
-            No assessment is available.
-          </p>
+          <div className="result-section">
 
-          <button
-            className="restart-button"
-            onClick={onRestart}
-          >
-            Return to home
-          </button>
+            <h2>No interview results available</h2>
+
+            <p>
+
+              Complete an interview to view your
+              performance report.
+
+            </p>
+
+            <button
+              className="result-primary-button"
+              onClick={onRestart}
+            >
+
+              Start Interview
+
+            </button>
+
+          </div>
 
         </section>
 
@@ -80,240 +418,526 @@ function Results({ assessment, onRestart }) {
   }
 
 
-  const overallScore = assessment.overallScore;
+  // ========================================
+  // SESSION DATA
+  // ========================================
 
-  const strengths = assessment.strengths || [];
+  const performance = getPerformanceLevel(
+    session.overallScore
+  );
 
-  const suggestions =
-    assessment.suggestions ||
-    (assessment.suggestion
-      ? [assessment.suggestion]
-      : []);
+  const assessments = session.assessments ?? [];
 
+  const skills = session.skills ?? [];
+
+  const skillPerformance =
+    session.skillPerformance ?? [];
+
+
+  // ========================================
+  // EXPAND OR COLLAPSE QUESTION
+  // ========================================
+
+  function toggleQuestion(questionId) {
+
+    setExpandedQuestions((previousQuestions) => {
+
+      if (previousQuestions.includes(questionId)) {
+
+        return previousQuestions.filter(
+          (id) => id !== questionId
+        );
+      }
+
+      return [
+        ...previousQuestions,
+        questionId,
+      ];
+    });
+  }
+
+
+  // ========================================
+  // EXPAND ALL QUESTIONS
+  // ========================================
+
+  function expandAllQuestions() {
+
+    setExpandedQuestions(
+      assessments.map(
+        (assessment) => assessment.questionId
+      )
+    );
+  }
+
+
+  // ========================================
+  // COLLAPSE ALL QUESTIONS
+  // ========================================
+
+  function collapseAllQuestions() {
+
+    setExpandedQuestions([]);
+  }
+
+
+  // ========================================
+  // USER INTERFACE
+  // ========================================
 
   return (
+
     <main className="results-page">
 
-      <section className="results-container">
-
-        <p className="results-label">
-          INTERVIEW FEEDBACK
-        </p>
-
-        <h2>
-          {getPerformanceLabel(overallScore)}!
-        </h2>
-
-        <p className="results-description">
-          Here is your AI-generated assessment for the{" "}
-          <strong>{assessment.role}</strong> interview.
-        </p>
+      <div className="results-container">
 
 
-        {/* Interview metadata */}
+        {/* PAGE HEADER */}
 
-        <div className="result-meta">
-
-          <span>{assessment.difficulty}</span>
-
-          <span>{assessment.wordCount} words</span>
-
-        </div>
-
-
-        {/* Interview question */}
-
-        {assessment.question && (
-          <div className="question-summary">
-
-            <h3>Interview question</h3>
-
-            <p>{assessment.question}</p>
-
-          </div>
-        )}
-
-
-        {/* Overall score */}
-
-        <div
-          className={
-            `overall-score ${getScoreClass(overallScore)}`
-          }
-        >
+        <header className="results-header">
 
           <div>
 
-            <span>Overall score</span>
+            <span className="results-eyebrow">
 
-            <p>{getPerformanceLabel(overallScore)}</p>
+              INTERVIEW PERFORMANCE REPORT
+
+            </span>
+
+            <h1>Your Interview Results</h1>
+
+            <p>
+
+              Review your performance, identify knowledge
+              gaps and improve your interview skills.
+
+            </p>
 
           </div>
 
-          <strong>{overallScore}/100</strong>
+          <span className="result-completed-badge">
 
-        </div>
+            ✓ Interview Completed
+
+          </span>
+
+        </header>
 
 
-        {/* Individual assessment scores */}
+        {/* OVERALL PERFORMANCE */}
 
-        <h3 className="section-heading">
-          Score breakdown
-        </h3>
+        <section className="result-section result-overview">
 
-        <div className="score-grid">
+          <div className="result-overall-score">
 
-          {SCORE_PARAMETERS.map((parameter) => {
+            <h2>Overall Score</h2>
 
-            const score =
-              assessment.scores?.[parameter.key];
+            <ScoreCircle
+              score={session.overallScore}
+            />
 
-            const available =
-              typeof score === "number" &&
-              Number.isFinite(score);
+            <span
+              className="result-performance-badge"
+              style={{
+                color: performance.color,
+                borderColor: performance.color,
+              }}
+            >
 
-            return (
-              <article
-                className="score-card"
-                key={parameter.key}
+              {performance.label}
+
+            </span>
+
+          </div>
+
+
+          <div className="result-overview-details">
+
+            <h2>{session.role}</h2>
+
+            <p className="result-performance-description">
+
+              {performance.description}
+
+            </p>
+
+
+            <div className="result-stat-grid">
+
+              <div className="result-stat">
+
+                <span>Difficulty</span>
+
+                <strong>
+
+                  {session.difficulty}
+
+                </strong>
+
+              </div>
+
+
+              <div className="result-stat">
+
+                <span>Questions Answered</span>
+
+                <strong>
+
+                  {session.answeredCount}
+                  {" / "}
+                  {session.questionCount}
+
+                </strong>
+
+              </div>
+
+
+              <div className="result-stat">
+
+                <span>Interview Duration</span>
+
+                <strong>
+
+                  {formatDuration(
+                    session.durationSeconds
+                  )}
+
+                </strong>
+
+              </div>
+
+
+              <div className="result-stat">
+
+                <span>Selected Skills</span>
+
+                <strong>
+
+                  {skills.length}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <div className="result-skill-tags">
+
+              {skills.map((skill) => (
+
+                <span
+                  key={skill}
+                  className="result-skill-tag"
+                >
+
+                  {skill}
+
+                </span>
+
+              ))}
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        {/* ASSESSMENT METRICS */}
+
+        <section className="result-section">
+
+          <div className="result-section-heading">
+
+            <h2>Assessment Metrics</h2>
+
+            <p>
+
+              Average performance across all interview
+              questions.
+
+            </p>
+
+          </div>
+
+
+          <div className="result-metrics-grid">
+
+            {METRICS.map((metric) => (
+
+              <div
+                key={metric.key}
+                className="result-metric-card"
               >
 
-                <div className="score-card-header">
+                <div className="result-metric-heading">
 
-                  <span>{parameter.label}</span>
+                  <h3>{metric.label}</h3>
 
-                  <small>
-                    {parameter.weight}% weight
-                  </small>
+                  <span>
+
+                    Weight: {metric.weight}%
+
+                  </span>
 
                 </div>
 
-                <strong
-                  className={
-                    available ? getScoreClass(score) : ""
-                  }
-                >
-                  {available ? `${score}/100` : "N/A"}
+                <strong className="result-metric-value">
+
+                  {formatScore(
+                    session.averageScores?.[metric.key]
+                  )}
+
+                  <small>/100</small>
+
                 </strong>
 
-                {available && (
-                  <div
-                    className="score-track"
-                    role="progressbar"
-                    aria-label={parameter.label}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={score}
-                  >
+                <p>{metric.description}</p>
 
-                    <div
-                      className={
-                        `score-bar ${getScoreClass(score)}`
-                      }
-                      style={{ width: `${score}%` }}
-                    ></div>
+                <ScoreBar
+                  label={metric.label}
+                  score={
+                    session.averageScores?.[metric.key]
+                  }
+                />
 
-                  </div>
-                )}
+              </div>
 
-                <p>{parameter.description}</p>
+            ))}
 
-              </article>
-            );
-          })}
+          </div>
 
-        </div>
+        </section>
 
 
-        {/* Strengths */}
+        {/* SKILL-WISE PERFORMANCE */}
 
-        <div className="feedback-box strengths-box">
+        <section className="result-section">
 
-          <h3>Your strengths</h3>
+          <div className="result-section-heading">
 
-          {strengths.length > 0 ? (
-
-            <ul>
-              {strengths.map((strength, index) => (
-                <li key={index}>
-                  {strength}
-                </li>
-              ))}
-            </ul>
-
-          ) : (
+            <h2>Skill-wise Performance</h2>
 
             <p>
-              No specific strengths were identified
-              in this response.
+
+              Identify your strongest skills and areas
+              that require additional practice.
+
             </p>
 
-          )}
-
-        </div>
+          </div>
 
 
-        {/* Improvement suggestions */}
+          <div className="result-skill-performance">
 
-        <div className="feedback-box suggestions-box">
+            {skillPerformance.map((item) => (
 
-          <h3>Areas for improvement</h3>
+              <div
+                className="result-skill-row"
+                key={item.skill}
+              >
 
-          {suggestions.length > 0 ? (
+                <div className="result-skill-row-heading">
 
-            <ul>
-              {suggestions.map((suggestion, index) => (
-                <li key={index}>
-                  {suggestion}
-                </li>
-              ))}
-            </ul>
+                  <strong>{item.skill}</strong>
 
-          ) : (
+                  <span>
 
-            <p>No suggestions are available.</p>
+                    {item.questionCount}
+                    {" "}
+                    {item.questionCount === 1
+                      ? "question"
+                      : "questions"}
 
-          )}
+                  </span>
 
-        </div>
+                </div>
 
+                <ScoreBar
+                  label={`${item.skill} performance`}
+                  score={item.averageScore}
+                />
 
-        {/* Detailed AI feedback */}
+              </div>
 
-        <div className="feedback-box ai-feedback-box">
+            ))}
 
-          <h3>Detailed AI feedback</h3>
+          </div>
 
-          <p>
-            {assessment.feedback ||
-              "No detailed feedback is available."}
-          </p>
-
-        </div>
+        </section>
 
 
-        <p className="assessment-disclaimer">
-          This assessment is AI-generated and should
-          be used as a practice guide, not as a
-          definitive measure of interview ability.
+        {/* QUESTION-WISE ANALYSIS */}
+
+        <section className="result-section">
+
+          <div className="result-section-heading">
+
+            <h2>Question-wise Analysis</h2>
+
+            <p>
+
+              Expand each question to review your answer,
+              individual scores and AI-generated feedback.
+
+            </p>
+
+          </div>
+
+
+          <div className="result-analysis-controls">
+
+            <button
+              type="button"
+              className="result-secondary-button"
+              onClick={expandAllQuestions}
+            >
+
+              Expand All
+
+            </button>
+
+            <button
+              type="button"
+              className="result-secondary-button"
+              onClick={collapseAllQuestions}
+            >
+
+              Collapse All
+
+            </button>
+
+          </div>
+
+
+          <div className="result-question-list">
+
+            {assessments.map((assessment) => (
+
+              <QuestionCard
+                key={assessment.id}
+                assessment={assessment}
+                expanded={
+                  expandedQuestions.includes(
+                    assessment.questionId
+                  )
+                }
+                onToggle={() =>
+                  toggleQuestion(
+                    assessment.questionId
+                  )
+                }
+              />
+
+            ))}
+
+          </div>
+
+        </section>
+
+
+        {/* SESSION INFORMATION */}
+
+        <section className="result-section">
+
+          <div className="result-section-heading">
+
+            <h2>Session Information</h2>
+
+            <p>
+
+              Your completed interview has been saved
+              successfully.
+
+            </p>
+
+          </div>
+
+
+          <div className="result-session-info">
+
+            <div>
+
+              <span>Session ID</span>
+
+              <strong>
+
+                {session.id ?? "Unavailable"}
+
+              </strong>
+
+            </div>
+
+            <div>
+
+              <span>Completed At</span>
+
+              <strong>
+
+                {formatDate(session.completedAt)}
+
+              </strong>
+
+            </div>
+
+            <div>
+
+              <span>Session Version</span>
+
+              <strong>
+
+                {session.sessionVersion ?? "Unavailable"}
+
+              </strong>
+
+            </div>
+
+            <div>
+
+              <span>Status</span>
+
+              <strong>
+
+                {session.status}
+
+              </strong>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        {/* ASSESSMENT DISCLAIMER */}
+
+        <p className="result-disclaimer">
+
+          AI-generated assessments are intended for
+          interview practice and learning. Scores may vary
+          and do not guarantee performance in an actual
+          recruitment interview.
+
         </p>
 
 
-        {assessment.assessmentVersion && (
-          <p className="assessment-version">
-            Assessment engine v{assessment.assessmentVersion}
-          </p>
-        )}
+        {/* RESTART INTERVIEW */}
 
+        <div className="result-footer">
 
-        <button
-          className="restart-button"
-          onClick={onRestart}
-        >
-          Start another interview
-        </button>
+          <button
+            className="result-primary-button"
+            onClick={onRestart}
+          >
 
-      </section>
+            Start Another Interview →
+
+          </button>
+
+        </div>
+
+      </div>
 
     </main>
   );

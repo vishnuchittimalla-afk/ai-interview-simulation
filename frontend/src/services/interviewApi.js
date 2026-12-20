@@ -167,3 +167,62 @@ export async function getAssessment(
     "Answer assessment"
   );
 }
+
+// ==========================================
+// CREATE INTERVIEW SESSION
+// ==========================================
+
+export async function createSession(sessionData) {
+
+  return postRequest(
+    "/api/sessions",
+    sessionData,
+    30000,
+    "Interview session saving"
+  );
+}
+
+
+// ==========================================
+// RETRIEVE INTERVIEW SESSION
+// ==========================================
+
+export async function getSessionById(sessionId) {
+
+  let response;
+
+  try {
+
+    response = await fetch(
+      `${API_BASE_URL}/api/sessions/${encodeURIComponent(sessionId)}`,
+      {
+        method: "GET",
+
+        signal: AbortSignal.timeout(30000),
+      }
+    );
+
+  } catch (error) {
+
+    if (
+      error.name === "TimeoutError" ||
+      error.name === "AbortError"
+    ) {
+      throw new Error(
+        "Session retrieval timed out. Please try again.",
+        { cause: error }
+      );
+    }
+
+    if (error instanceof TypeError) {
+      throw new Error(
+        "Could not connect to the backend server.",
+        { cause: error }
+      );
+    }
+
+    throw error;
+  }
+
+  return handleResponse(response);
+}

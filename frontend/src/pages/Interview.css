@@ -194,3 +194,136 @@
     animation: none;
   }
 }
+/* ==========================================
+   MULTIPLE QUESTION PROGRESS
+========================================== */
+
+.interview-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 35px;
+}
+
+.interview-progress-heading .interview-label {
+  margin: 0;
+}
+
+.progress-percentage {
+  color: #157347;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.interview-container .progress-bar {
+  margin: 12px 0 8px;
+  height: 9px;
+}
+
+.progress-fill {
+  transition: width 0.35s ease;
+}
+
+.completed-count {
+  margin: 0 0 24px;
+  color: #637169;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .progress-fill {
+    transition: none;
+  }
+}
+/* ==========================================
+   SESSION COMPLETION
+========================================== */
+
+.session-completion {
+  text-align: center;
+  padding: 30px 0 15px;
+}
+
+.completion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 76px;
+  height: 76px;
+
+  margin: 0 auto 24px;
+
+  background-color: #e7f7ed;
+  color: #198754;
+
+  border: 2px solid #b8e4c9;
+  border-radius: 50%;
+
+  font-size: 38px;
+  font-weight: bold;
+}
+
+.session-completion h2 {
+  margin-bottom: 12px;
+  color: #172b20;
+}
+
+.session-completion > p {
+  color: #65736a;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+.session-completion .assessment-loading {
+  text-align: left;
+}
+
+
+/* ==========================================
+   SESSION SAVING ERROR
+========================================== */
+
+.session-save-error {
+  margin-top: 24px;
+  padding: 22px;
+
+  background-color: #fff4f4;
+  border: 1px solid #f0c6c6;
+  border-radius: 12px;
+
+  text-align: left;
+  color: #a52b2b;
+}
+
+.session-save-error strong {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.session-save-error p {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+
+.session-save-error .submit-button {
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+
+  .session-completion {
+    padding: 20px 0;
+  }
+
+  .session-save-error {
+    padding: 16px;
+  }
+
+  .session-save-error .submit-button {
+    width: 100%;
+  }
+}

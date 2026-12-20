@@ -5,6 +5,10 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import connectDatabase from "./config/db.js";
 import InterviewAttempt from "./models/InterviewAttempt.js";
+import sessionRoutes from "./routes/sessionRoutes.js";
+import InterviewSession from "./models/InterviewSession.js";
+
+
 import {
   generateQuestions,
   AIServiceError,
@@ -47,6 +51,9 @@ app.use(
   })
 );
 
+// Interview session routes
+
+app.use("/api/sessions", sessionRoutes);
 
 // ==========================================
 // 3. TEMPORARY QUESTION BANK
@@ -647,7 +654,9 @@ app.use((error, request, response, next) => {
 // ==========================================
 
 connectDatabase()
-  .then(() => {
+
+  .then(async() => {
+    await InterviewSession.createIndexes();
     app.listen(PORT, () => {
       console.log(
         `Backend server is running at http://localhost:${PORT}`

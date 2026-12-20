@@ -6,6 +6,7 @@ import "./App.css";
 import SetupInterview from "./pages/SetupInterview";
 import Interview from "./pages/Interview";
 import Results from "./pages/Results";
+import "./pages/SetupInterview.css";
 
 
 function App() {
@@ -20,40 +21,50 @@ function App() {
   questions: [],
 });
 
-  const [assessment, setAssessment] = useState(null);
+const [sessionResult, setSessionResult] = useState(null);
 
 
-  // Start a new interview
-  function startInterview(selectedSettings) {
-    setSettings(selectedSettings);
-    setAssessment(null);
-    setCurrentPage("interview");
-  }
+// Start a new interview
+function startInterview(selectedSettings) {
+
+  setSettings(selectedSettings);
+
+  setSessionResult(null);
+
+  setCurrentPage("interview");
+}
 
 
-  // Receive completed assessment
-  function completeAssessment(assessmentData) {
-    setAssessment(assessmentData);
-    setCurrentPage("results");
-  }
+// Receive completed interview session
+function completeAssessment(completedSession) {
+
+  setSessionResult(completedSession);
+
+  setCurrentPage("results");
+}
 
 
-  // Restart application
-  function restartInterview() {
-    setAssessment(null);
-    setCurrentPage("home");
-  }
+// Restart application
+function restartInterview() {
+
+  setSessionResult(null);
+
+  setCurrentPage("home");
+}
 
 
-  // Results page
-  if (currentPage === "results" && assessment) {
-    return (
-      <Results
-        assessment={assessment}
-        onRestart={restartInterview}
-      />
-    );
-  }
+
+if (currentPage === "results" && sessionResult) {
+
+  return (
+
+    <Results
+      session={sessionResult}
+      onRestart={restartInterview}
+    />
+
+  );
+}
 
 
   // Setup page

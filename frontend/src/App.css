@@ -125,3 +125,101 @@ a {
     font-size: 46px;
   }
 }
+
+.nav-auth-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.nav-user-name {
+  color: #26382d;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nav-login-button,
+.nav-logout-button {
+  background: transparent;
+  border: 1px solid #d1e0d5;
+  color: #198754;
+  border-radius: 7px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-register-button {
+  background: #198754;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 17px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-register-button:hover {
+  background: #146c43;
+}
+
+.nav-login-button:hover,
+.nav-logout-button:hover:not(:disabled) {
+  background: #edf7ef;
+}
+
+.nav-logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.nav-auth-error {
+  color: #a52b2b;
+  background: #fff2f2;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .nav-auth-actions {
+    gap: 8px;
+  }
+
+  .nav-user-name {
+    font-size: 12px;
+  }
+
+  .nav-login-button,
+  .nav-register-button,
+  .nav-logout-button {
+    padding: 8px 12px;
+  }
+}
+
+.nav-history-button {
+  background: transparent;
+  border: 1px solid #d1e0d5;
+  color: #198754;
+  border-radius: 7px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-history-button:hover:not(:disabled) {
+  background: #edf7ef;
+}
+
+.nav-history-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

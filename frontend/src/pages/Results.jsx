@@ -371,7 +371,7 @@ function QuestionCard({
 // MAIN RESULTS COMPONENT
 // ==========================================
 
-function Results({ session, onRestart }) {
+function Results({ session, onRestart , restartLabel = "Start New Interview", }) {
 
   const [expandedQuestions, setExpandedQuestions] =
     useState([]);
@@ -931,7 +931,7 @@ function Results({ session, onRestart }) {
             onClick={onRestart}
           >
 
-            Start Another Interview →
+            {restartLabel}
 
           </button>
 

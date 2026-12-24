@@ -1,4 +1,5 @@
 import { useState,useCallback,lazy,Suspense } from "react";
+
 import "./App.css";
 import "./pages/Auth.css";
 import History from './pages/History';
@@ -89,10 +90,13 @@ function App() {
 
 
   function completeAssessment(completedSession) {
-  setSessionResult(completedSession);
-  setResultsSource("interview");
-  setCurrentPage("results");
-}
+
+    setSessionResult(completedSession);
+
+    setResultsSource("interview");
+
+    setCurrentPage("results");
+  }
 
 
   function restartInterview() {
@@ -637,7 +641,9 @@ if (currentPage === "analytics") {
 
       {/* HERO SECTION */}
 
-      <main className="hero" id="home">
+      <main id="home">
+
+      <section className="hero" aria-labelledby="hero-title">
 
         <div className="hero-content">
 
@@ -648,7 +654,7 @@ if (currentPage === "analytics") {
           </p>
 
 
-          <h2>
+          <h2 id="hero-title">
 
             Practice interviews.
 
@@ -701,6 +707,35 @@ if (currentPage === "analytics") {
           </p>
 
         </div>
+
+      </section>
+
+      <section id="how-it-works" className="home-section">
+        <h2>How it works</h2>
+        <div className="home-steps">
+          <article>
+            <h3>1. Set up your interview</h3>
+            <p>Choose a job role, skills, difficulty, and question count.</p>
+          </article>
+          <article>
+            <h3>2. Answer technical questions</h3>
+            <p>Practice with AI-generated questions tailored to your selection.</p>
+          </article>
+          <article>
+            <h3>3. Review your performance</h3>
+            <p>Receive scores, actionable feedback, and track your interview progress.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="about" className="home-section">
+        <h2>About InterviewAI</h2>
+        <p>
+          InterviewAI is a mock interview practice platform that evaluates
+          answers using clarity, relevance, technical correctness, and
+          completeness. AI feedback is intended for practice, not hiring decisions.
+        </p>
+      </section>
 
       </main>
 

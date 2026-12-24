@@ -110,6 +110,11 @@ const attemptReferenceSchema = new mongoose.Schema(
 
 const interviewSessionSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
     role: {
       type: String,
       required: true,
@@ -252,6 +257,7 @@ interviewSessionSchema.index(
 // Support chronological history queries.
 
 interviewSessionSchema.index({
+  userId:1,
   createdAt: -1,
 });
 

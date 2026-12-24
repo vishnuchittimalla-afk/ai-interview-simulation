@@ -7,6 +7,19 @@ import connectDatabase from "./config/db.js";
 import InterviewAttempt from "./models/InterviewAttempt.js";
 import sessionRoutes from "./routes/sessionRoutes.js";
 import InterviewSession from "./models/InterviewSession.js";
+import authRoutes from "./routes/authRoutes.js";
+import User from "./models/User.js";
+import cookieParser from "cookie-parser";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
+
+
+import {
+  requireAuth,
+} from "./middleware/authMiddleware.js";
+
+import {
+  getJWTSecret,
+} from "./config/auth.js";
 
 
 import {
@@ -41,7 +54,10 @@ const AI_TIMEOUT = 90000;
 
 app.use(
   cors({
-    origin: FRONTEND_URL,
+    origin:
+      process.env.FRONTEND_URL ||
+      "http://localhost:5173",
+    credentials: true,
   })
 );
 
@@ -50,10 +66,81 @@ app.use(
     limit: "100kb",
   })
 );
+app.use(cookieParser());
 
-// Interview session routes
+// ==========================================
+// BROWSER REQUEST ORIGIN VALIDATION
+// ==========================================
+
+const trustedFrontendOrigin = new URL(
+
+  process.env.FRONTEND_URL ||
+  "http://localhost:5173"
+
+).origin;
+
+
+app.use((request, response, next) => {
+
+  const safeMethods = [
+    "GET",
+    "HEAD",
+    "OPTIONS",
+  ];
+
+
+  if (
+    safeMethods.includes(request.method)
+  ) {
+
+    return next();
+  }
+
+
+  const origin = request.get("Origin");
+
+
+  if (origin) {
+
+    if (origin !== trustedFrontendOrigin) {
+
+      return response.status(403).json({
+
+        message:
+          "Request origin is not allowed.",
+      });
+    }
+
+    return next();
+  }
+
+
+  // Permit non-browser clients such as cURL,
+  // but reject ambiguous cookie-authenticated
+  // mutations without an Origin header.
+
+  if (
+    request.cookies?.interviewai_token
+  ) {
+
+    return response.status(403).json({
+
+      message:
+        "Origin header required.",
+    });
+  }
+
+
+  return next();
+});
+
+
+
+app.use("/api/auth",authRoutes);
 
 app.use("/api/sessions", sessionRoutes);
+
+app.use("/api/analytics", analyticsRoutes);
 
 // ==========================================
 // 3. TEMPORARY QUESTION BANK
@@ -102,7 +189,7 @@ app.get("/api/health", (request, response) => {
 // 5. QUESTIONS ENDPOINT
 // ==========================================
 
-app.get("/api/questions", (request, response) => {
+app.get("/api/questions", requireAuth,(request, response) => {
   const requestedRole = request.query.role;
 
   const role =
@@ -123,7 +210,7 @@ app.get("/api/questions", (request, response) => {
 // ==========================================
 
 app.post(
-  "/api/questions/generate",
+  "/api/questions/generate",requireAuth,
   async (request, response) => {
 
     const {
@@ -370,7 +457,7 @@ function isValidAssessment(analysis) {
 // 8. ASSESSMENT ENDPOINT
 // ==========================================
 
-app.post("/api/assessments", async (request, response) => {
+app.post("/api/assessments",requireAuth, async (request, response) => {
   const {
     role,
     difficulty,
@@ -526,6 +613,7 @@ app.post("/api/assessments", async (request, response) => {
       mongoose.connection.readyState
     );
     const savedAttempt = await InterviewAttempt.create({
+      userId:request.user._id,
       role: assessmentRequest.role,
       difficulty: assessmentRequest.difficulty,
       question: assessmentRequest.question,
@@ -656,7 +744,11 @@ app.use((error, request, response, next) => {
 connectDatabase()
 
   .then(async() => {
+    getJWTSecret();
+    await User.createIndexes();
+    await InterviewAttempt.createIndexes();
     await InterviewSession.createIndexes();
+    
     app.listen(PORT, () => {
       console.log(
         `Backend server is running at http://localhost:${PORT}`

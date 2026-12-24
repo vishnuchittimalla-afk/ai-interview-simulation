@@ -23,6 +23,11 @@ const scoresSchema = new mongoose.Schema(
 // Interview attempt schema
 const interviewAttemptSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
     role: {
       type: String,
       required: true,
@@ -108,6 +113,13 @@ const interviewAttemptSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+interviewAttemptSchema.index({
+  userId: 1,
+  createdAt: -1,
+});
+
+
 
 const InterviewAttempt = mongoose.model(
   "InterviewAttempt",

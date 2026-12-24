@@ -326,3 +326,56 @@ export async function getInterviewHistory(
 
   return handleResponse(response);
 }
+
+// ==========================================
+// GET PERFORMANCE ANALYTICS
+// ==========================================
+
+export async function getPerformanceAnalytics(signal) {
+  let response;
+
+  try {
+    const timeoutSignal =
+      AbortSignal.timeout(30000);
+
+    const requestSignal = signal
+      ? AbortSignal.any([
+          signal,
+          timeoutSignal,
+        ])
+      : timeoutSignal;
+
+    response = await fetch(
+      `${API_BASE_URL}/api/analytics`,
+      {
+        method: "GET",
+        credentials: "include",
+        signal: requestSignal,
+      }
+    );
+
+  } catch (error) {
+    // Intentional component cancellation.
+    if (signal?.aborted) {
+      throw error;
+    }
+
+    if (error.name === "TimeoutError") {
+      throw new Error(
+        "Analytics retrieval timed out. Please try again.",
+        {cause:error}
+      );
+    }
+
+    if (error instanceof TypeError) {
+      throw new Error(
+        "Could not connect to the backend server.",
+        {cause:error}
+      );
+    }
+
+    throw error;
+  }
+
+  return handleResponse(response);
+}

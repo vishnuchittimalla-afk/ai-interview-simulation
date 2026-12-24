@@ -150,7 +150,7 @@ function isSameSession(session, configuration) {
 export async function createSession(request, response) {
 
   try {
-
+    const userId = request.user._id;
     const {
       role,
       skills,
@@ -341,6 +341,7 @@ export async function createSession(request, response) {
 
    const existingSession =
   await InterviewSession.findOne({
+    userId,
     "attempts.attemptId": {
       $in: attemptIds,
     },
@@ -367,8 +368,11 @@ if (existingSession) {
 
   if (sameSession) {
 
-    await existingSession.populate(
-      "attempts.attemptId"
+    await existingSession.populate({
+     path: "attempts.attemptId",
+     match:{
+      userId,
+     },}
     );
 
     if (
@@ -407,6 +411,7 @@ if (existingSession) {
         _id: {
           $in: attemptIds,
         },
+        userId,
       }).lean();
 
     if (
@@ -479,7 +484,7 @@ if (existingSession) {
     // ======================================
 
     const session = await InterviewSession.create({
-
+      userId,
       role: role.trim(),
 
       skills: normalizedSkills,
@@ -511,7 +516,28 @@ if (existingSession) {
     // 14. POPULATE ASSESSMENT REFERENCES
     // ======================================
 
-    await session.populate("attempts.attemptId");
+    await session.populate({
+
+  path: "attempts.attemptId",
+
+  match: {
+    userId,
+  },
+});
+
+
+if (
+  session.attempts.some(
+    (item) => !item.attemptId
+  )
+) {
+
+  return response.status(500).json({
+
+    message:
+      "The session contains missing assessment records.",
+  });
+}
 
     console.log(
       "Interview session saved:",
@@ -563,6 +589,10 @@ if (existingSession) {
 // GET INTERVIEW SESSION BY ID
 // ==========================================
 
+// ==========================================
+// GET USER-OWNED INTERVIEW SESSION
+// ==========================================
+
 export async function getSessionById(
   request,
   response
@@ -572,48 +602,419 @@ export async function getSessionById(
 
     const { id } = request.params;
 
-    if (!mongoose.isObjectIdOrHexString(id)) {
+    const userId = request.user._id;
+
+
+    // ========================================
+    // VALIDATE SESSION ID
+    // ========================================
+
+    if (
+      !mongoose.isObjectIdOrHexString(id)
+    ) {
 
       return response.status(400).json({
+
         message: "Invalid interview session ID.",
       });
     }
 
-    const session = await InterviewSession.findById(
-      id
-    ).populate("attempts.attemptId");
+
+    // ========================================
+    // FIND SESSION BELONGING TO CURRENT USER
+    // ========================================
+
+    const session =
+      await InterviewSession.findOne({
+
+        _id: id,
+
+        userId,
+
+      }).populate({
+
+        path: "attempts.attemptId",
+
+        match: {
+          userId,
+        },
+      });
+
+
+    // ========================================
+    // SESSION NOT FOUND OR NOT OWNED
+    // ========================================
 
     if (!session) {
 
       return response.status(404).json({
+
         message: "Interview session not found.",
       });
     }
 
-    if (
+
+    // ========================================
+    // VERIFY ASSESSMENT REFERENCES
+    // ========================================
+
+    const missingAssessment =
       session.attempts.some(
+
         (item) => !item.attemptId
-      )
-    ) {
+      );
+
+
+    if (missingAssessment) {
+
       return response.status(500).json({
+
         message:
           "The session contains missing assessment records.",
       });
     }
 
+
+    // ========================================
+    // RETURN SESSION
+    // ========================================
+
+    response.set(
+      "Cache-Control",
+      "no-store"
+    );
+
+
     return response.status(200).json(
+
       formatSessionResponse(session)
     );
+
 
   } catch (error) {
 
     console.error(
-      "SESSION RETRIEVAL ERROR:",
-      error.message
+      "Session retrieval failed:",
+      {
+        name: error.name,
+        code: error.code,
+      }
+    );
+
+
+    return response.status(500).json({
+
+      message:
+        "Could not retrieve the interview session.",
+    });
+  }
+}
+
+
+// ==========================================
+// GET USER INTERVIEW HISTORY
+// ==========================================
+
+export async function getInterviewHistory(
+  request,
+  response
+) {
+  try {
+    const userId = request.user._id;
+
+    // ======================================
+    // EXTRACT QUERY PARAMETERS
+    // ======================================
+
+    const {
+      page = "1",
+      limit = "10",
+      role,
+      difficulty,
+      skill,
+      sort = "newest",
+    } = request.query;
+
+    // ======================================
+    // VALIDATE PAGINATION
+    // ======================================
+
+    if (
+      typeof page !== "string" ||
+      !/^[1-9]\d*$/.test(page)
+    ) {
+      return response.status(400).json({
+        message:
+          "Page must be a positive integer.",
+      });
+    }
+
+    if (
+      typeof limit !== "string" ||
+      !/^[1-9]\d*$/.test(limit)
+    ) {
+      return response.status(400).json({
+        message:
+          "Limit must be a positive integer.",
+      });
+    }
+
+    const currentPage = Number(page);
+
+    const pageSize = Number(limit);
+
+    if (
+      !Number.isSafeInteger(currentPage) ||
+      currentPage > 10000
+    ) {
+      return response.status(400).json({
+        message:
+          "Page must be between 1 and 10000.",
+      });
+    }
+
+    if (
+      !Number.isSafeInteger(pageSize) ||
+      pageSize < 1 ||
+      pageSize > 50
+    ) {
+      return response.status(400).json({
+        message:
+          "Limit must be between 1 and 50.",
+      });
+    }
+
+    // ======================================
+    // BUILD USER-SPECIFIC DATABASE FILTER
+    // ======================================
+
+    const filter = {
+      userId,
+      status: "completed",
+    };
+
+    // ======================================
+    // ROLE FILTER
+    // ======================================
+
+    if (role !== undefined) {
+      if (
+        typeof role !== "string" ||
+        role.trim().length < 2 ||
+        role.trim().length > 100
+      ) {
+        return response.status(400).json({
+          message: "Invalid role filter.",
+        });
+      }
+
+      filter.role = role.trim();
+    }
+
+    // ======================================
+    // DIFFICULTY FILTER
+    // ======================================
+
+    const allowedDifficulties = [
+      "Beginner",
+      "Intermediate",
+      "Advanced",
+    ];
+
+    if (difficulty !== undefined) {
+      if (
+        typeof difficulty !== "string" ||
+        !allowedDifficulties.includes(difficulty)
+      ) {
+        return response.status(400).json({
+          message: "Invalid difficulty filter.",
+        });
+      }
+
+      filter.difficulty = difficulty;
+    }
+
+    // ======================================
+    // SKILL FILTER
+    // ======================================
+
+    if (skill !== undefined) {
+      if (
+        typeof skill !== "string" ||
+        skill.trim().length < 1 ||
+        skill.trim().length > 80
+      ) {
+        return response.status(400).json({
+          message: "Invalid skill filter.",
+        });
+      }
+
+      filter.skills = skill.trim();
+    }
+
+    // ======================================
+    // SORTING OPTIONS
+    // ======================================
+
+    const sortOptions = {
+      newest: {
+        createdAt: -1,
+        _id: -1,
+      },
+
+      oldest: {
+        createdAt: 1,
+        _id: 1,
+      },
+
+      highest: {
+        overallScore: -1,
+        createdAt: -1,
+        _id: -1,
+      },
+
+      lowest: {
+        overallScore: 1,
+        createdAt: -1,
+        _id: -1,
+      },
+    };
+
+    if (
+      typeof sort !== "string" ||
+      !Object.hasOwn(sortOptions, sort)
+    ) {
+      return response.status(400).json({
+        message: "Invalid sorting option.",
+      });
+    }
+
+    // ======================================
+    // CALCULATE PAGINATION OFFSET
+    // ======================================
+
+    const skip =
+      (currentPage - 1) * pageSize;
+
+    // ======================================
+    // RETRIEVE HISTORY AND COUNT
+    // ======================================
+
+    const [sessions, totalSessions] =
+      await Promise.all([
+        InterviewSession.find(filter)
+
+          .select(
+            "_id role skills difficulty " +
+            "questionCount answeredCount " +
+            "overallScore averageScores " +
+            "durationSeconds status " +
+            "completedAt createdAt"
+          )
+
+          .sort(sortOptions[sort])
+
+          .skip(skip)
+
+          .limit(pageSize)
+
+          .lean(),
+
+        InterviewSession.countDocuments(filter),
+      ]);
+
+    // ======================================
+    // FORMAT HISTORY RECORDS
+    // ======================================
+
+    const formattedSessions = sessions.map(
+      (session) => ({
+        id: session._id.toString(),
+
+        role: session.role,
+
+        skills: session.skills,
+
+        difficulty: session.difficulty,
+
+        questionCount: session.questionCount,
+
+        answeredCount: session.answeredCount,
+
+        overallScore: session.overallScore,
+
+        averageScores: session.averageScores,
+
+        durationSeconds: session.durationSeconds,
+
+        status: session.status,
+
+        completedAt: session.completedAt,
+
+        createdAt: session.createdAt,
+      })
+    );
+
+    // ======================================
+    // CALCULATE PAGINATION METADATA
+    // ======================================
+
+    const totalPages = Math.ceil(
+      totalSessions / pageSize
+    );
+
+    // ======================================
+    // RETURN RESPONSE
+    // ======================================
+
+    response.set(
+      "Cache-Control",
+      "no-store"
+    );
+
+    return response.status(200).json({
+      sessions: formattedSessions,
+
+      pagination: {
+        currentPage,
+
+        pageSize,
+
+        totalSessions,
+
+        totalPages,
+
+        hasNextPage:
+          currentPage < totalPages,
+
+        hasPreviousPage:
+          currentPage > 1,
+      },
+
+      filters: {
+        role: filter.role ?? null,
+
+        difficulty:
+          filter.difficulty ?? null,
+
+        skill: filter.skills ?? null,
+
+        sort,
+      },
+    });
+
+  } catch (error) {
+    console.error(
+      "Interview history retrieval failed:",
+      {
+        name: error.name,
+        code: error.code,
+      }
     );
 
     return response.status(500).json({
-      message: "Could not retrieve the interview session.",
+      message:
+        "Could not retrieve interview history.",
     });
   }
 }

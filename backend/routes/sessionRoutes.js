@@ -3,16 +3,52 @@ import express from "express";
 import {
   createSession,
   getSessionById,
+  getInterviewHistory,
 } from "../controllers/sessionController.js";
+
+import {
+  requireAuth,
+} from "../middleware/authMiddleware.js";
+
 
 const router = express.Router();
 
-// Save completed interview session.
 
-router.post("/", createSession);
+// ==========================================
+// PROTECT ALL SESSION ROUTES
+// ==========================================
 
-// Retrieve interview session by ID.
+router.use(requireAuth);
 
-router.get("/:id", getSessionById);
+
+// ==========================================
+// CREATE INTERVIEW SESSION
+// ==========================================
+
+router.post(
+  "/",
+  createSession
+);
+
+
+// ==========================================
+// GET INTERVIEW HISTORY
+// ==========================================
+
+router.get(
+  "/",
+  getInterviewHistory
+);
+
+
+// ==========================================
+// GET SPECIFIC INTERVIEW SESSION
+// ==========================================
+
+router.get(
+  "/:id",
+  getSessionById
+);
+
 
 export default router;

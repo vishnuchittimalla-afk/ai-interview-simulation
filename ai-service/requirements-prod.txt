@@ -1,0 +1,9 @@
+# Direct runtime versions used in the successful Phase 7.9 test run.
+# Python 3.12 recommended; transitive requirements are resolved by pip.
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+python-dotenv==1.2.4
+google-genai==3.12.0
+pydantic==2.14.4
+httpx==0.29.0
+httpx2==2.18.2

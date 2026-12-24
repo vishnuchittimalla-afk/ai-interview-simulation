@@ -12,10 +12,20 @@ dist/
 # Python virtual environment and generated files
 .venv/
 __pycache__/
+.pytest_cache/
 *.py[cod]
+*.pyc
 
 # Editor and operating system files
 .DS_Store
 .vscode/
 
 /tmp/
+
+dist/
+
+.DS_Store
+tmp/
+*.log
+phase-7.9/
+phase-7.9-corrected/

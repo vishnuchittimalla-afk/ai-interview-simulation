@@ -1,0 +1,587 @@
+
+/* =========================================
+   PAGE LAYOUT
+========================================= */
+
+.analytics-page {
+  min-height: 100vh;
+  background: #f5f8f6;
+  color: #17251d;
+}
+
+.analytics-page * {
+  box-sizing: border-box;
+}
+
+.analytics-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 6%;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8e4;
+}
+
+.analytics-navbar h1 {
+  color: #15803d;
+  font-size: 24px;
+  margin: 0;
+}
+
+.analytics-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 28px 60px;
+}
+
+.analytics-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.analytics-eyebrow {
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.analytics-page-heading h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  margin: 0 0 12px;
+}
+
+.analytics-page-heading p:not(.analytics-eyebrow) {
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.analytics-back-button,
+.analytics-secondary-button,
+.analytics-primary-button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+}
+
+.analytics-back-button {
+  border: none;
+  background: transparent;
+  color: #475569;
+  padding: 10px 0;
+}
+
+.analytics-back-button:hover {
+  color: #15803d;
+}
+
+.analytics-secondary-button {
+  background: white;
+  border: 1px solid #d4dfd7;
+  color: #15803d;
+  padding: 12px 20px;
+  white-space: nowrap;
+}
+
+.analytics-secondary-button:hover {
+  background: #f0fdf4;
+}
+
+.analytics-secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.analytics-primary-button {
+  background: #15803d;
+  color: white;
+  border: none;
+  padding: 14px 24px;
+}
+
+.analytics-primary-button:hover {
+  background: #166534;
+}
+
+.analytics-page button:focus-visible {
+  outline: 3px solid #86efac;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   SUMMARY CARDS
+========================================= */
+
+.analytics-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.analytics-stat-card {
+  background: white;
+  border: 1px solid #e0e8e2;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.analytics-stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.analytics-stat-icon {
+  font-size: 24px;
+}
+
+.analytics-stat-card h3 {
+  font-size: 34px;
+  color: #15803d;
+  margin: 16px 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.analytics-stat-card p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* =========================================
+   ANALYTICS PANELS
+========================================= */
+
+.analytics-panel {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e0e8e2;
+  border-radius: 14px;
+  padding: 26px;
+  margin-bottom: 24px;
+}
+
+.analytics-panel-heading {
+  margin-bottom: 24px;
+}
+
+.analytics-panel-heading h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.analytics-panel-heading p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.analytics-two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.analytics-chart {
+  width: 100%;
+  height: 300px;
+  min-width: 0;
+}
+
+.analytics-chart-note {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.6;
+  margin-top: 18px;
+  margin-bottom: 0;
+}
+
+.analytics-chart-empty {
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  text-align: center;
+}
+
+/* =========================================
+   CHART TOOLTIP
+========================================= */
+
+.analytics-tooltip {
+  background: white;
+  border: 1px solid #dbe5de;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  max-width: 260px;
+}
+
+.analytics-tooltip p {
+  font-size: 12px;
+  color: #475569;
+  margin: 6px 0;
+}
+
+.analytics-tooltip .analytics-tooltip-score {
+  color: #15803d;
+  font-weight: 700;
+}
+
+/* =========================================
+   SKILL PERFORMANCE
+========================================= */
+
+.analytics-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.analytics-skill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.analytics-skill-header strong {
+  overflow-wrap: anywhere;
+}
+
+.analytics-skill-header span {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.analytics-progress-track {
+  width: 100%;
+  height: 10px;
+  background: #edf2ef;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.analytics-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+}
+
+.analytics-skill-meta {
+  font-size: 12px;
+  color: #64748b;
+  margin: 8px 0 0;
+}
+
+.analytics-metric-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.analytics-metric-values > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f8faf9;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.analytics-metric-values span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.analytics-metric-values strong {
+  font-size: 15px;
+}
+
+/* =========================================
+   ROLE PERFORMANCE TABLE
+========================================= */
+
+.analytics-table-wrapper {
+  overflow-x: auto;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.analytics-table th,
+.analytics-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #e5ebe7;
+  font-size: 14px;
+}
+
+.analytics-table th {
+  background: #f5f8f6;
+  color: #475569;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.analytics-table td:last-child {
+  white-space: nowrap;
+}
+
+.analytics-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =========================================
+   PERFORMANCE INSIGHTS
+========================================= */
+
+.analytics-insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.analytics-insight-card {
+  border: 1px solid #e0e8e2;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.analytics-insight-card.strength {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.analytics-insight-card.improvement {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.analytics-insight-icon {
+  font-size: 28px;
+}
+
+.analytics-insight-card h3 {
+  font-size: 14px;
+  color: #475569;
+  margin: 14px 0 10px;
+}
+
+.analytics-insight-card h4 {
+  font-size: 20px;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.analytics-insight-score {
+  font-size: 28px;
+  color: #15803d;
+}
+
+.analytics-insight-card.improvement
+.analytics-insight-score {
+  color: #b45309;
+}
+
+.analytics-insight-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.analytics-recommendation {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f8fafc;
+  border-left: 4px solid #15803d;
+  border-radius: 6px;
+}
+
+.analytics-recommendation h3 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.analytics-recommendation p {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   LOADING, ERROR AND EMPTY STATES
+========================================= */
+
+.analytics-state {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  background: white;
+  border: 1px solid #e0e8e2;
+  border-radius: 14px;
+}
+
+.analytics-state h2 {
+  font-size: 23px;
+  margin: 20px 0 10px;
+}
+
+.analytics-state p {
+  color: #64748b;
+  line-height: 1.7;
+  max-width: 480px;
+  margin-bottom: 24px;
+}
+
+.analytics-state-icon {
+  font-size: 48px;
+}
+
+.analytics-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #dcfce7;
+  border-top-color: #15803d;
+  border-radius: 50%;
+  animation: analytics-spin 0.8s linear infinite;
+}
+
+@keyframes analytics-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   BOTTOM ACTION
+========================================= */
+
+.analytics-action {
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e0e8e2;
+  border-radius: 14px;
+  padding: 32px 24px;
+}
+
+.analytics-action h2 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.analytics-action p {
+  color: #64748b;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+  .analytics-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-two-column {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .analytics-main {
+    padding: 24px 14px 40px;
+  }
+
+  .analytics-navbar {
+    padding: 16px;
+  }
+
+  .analytics-navbar h1 {
+    font-size: 20px;
+  }
+
+  .analytics-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .analytics-summary-grid {
+    gap: 10px;
+  }
+
+  .analytics-stat-card {
+    padding: 16px;
+  }
+
+  .analytics-stat-header {
+    font-size: 12px;
+  }
+
+  .analytics-stat-card h3 {
+    font-size: 26px;
+  }
+
+  .analytics-stat-icon {
+    font-size: 20px;
+  }
+
+  .analytics-panel {
+    padding: 18px 12px;
+  }
+
+  .analytics-chart {
+    height: 260px;
+  }
+
+  .analytics-insights-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-table th,
+  .analytics-table td {
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analytics-spinner {
+    animation: none;
+  }
+
+  .analytics-page button {
+    transition: none;
+  }
+}

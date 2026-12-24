@@ -1,9 +1,7 @@
-import { useState } from "react";
-
+import { useState,useCallback,lazy,Suspense } from "react";
 import "./App.css";
 import "./pages/Auth.css";
 import History from './pages/History';
-
 import SetupInterview from "./pages/SetupInterview";
 import Interview from "./pages/Interview";
 import Results from "./pages/Results";
@@ -16,6 +14,7 @@ import useAuth from "./hooks/useAuth";
 // ==========================================
 // DEFAULT INTERVIEW SETTINGS
 // ==========================================
+const Analytics = lazy(() => import("./pages/Analytics"));
 
 const DEFAULT_SETTINGS = {
   role: "Software Development Engineer",
@@ -90,13 +89,10 @@ function App() {
 
 
   function completeAssessment(completedSession) {
-
-    setSessionResult(completedSession);
-
-    setCurrentPage("results");
-
-    setCurrentPage("results");
-  }
+  setSessionResult(completedSession);
+  setResultsSource("interview");
+  setCurrentPage("results");
+}
 
 
   function restartInterview() {
@@ -197,6 +193,16 @@ function handleHistoryAuthenticationRequired() {
   openLogin("history");
 }
 
+const handleAnalyticsAuthenticationRequired =
+  useCallback(() => {
+    setSessionResult(null);
+    setLoginMessage(
+      "Your login session has expired. Please log in again."
+    );
+    setNextPageAfterLogin("analytics");
+    setCurrentPage("login");
+  }, []);
+
 
   function handleLoginSuccess() {
 
@@ -225,6 +231,15 @@ function handleHistoryAuthenticationRequired() {
 
     setCurrentPage("setup");
   }
+
+  function openAnalytics() {
+  if (!isAuthenticated) {
+    openLogin("analytics");
+    return;
+  }
+
+  setCurrentPage("analytics");
+}
 
 
   // ==========================================
@@ -468,6 +483,35 @@ if (currentPage === "history") {
 }
 
 
+// ==========================================
+// ANALYTICS PAGE
+// ==========================================
+
+if (currentPage === "analytics") {
+  return (
+    <ProtectedRoute
+      onLogin={() => openLogin("analytics")}
+    >
+      <Suspense
+        fallback={
+          <main className="auth-loading" role="status">
+            <div className="auth-loading-spinner" />
+            <p>Loading analytics dashboard...</p>
+          </main>
+        }
+      >
+        <Analytics
+          onBack={goHome}
+          onStartInterview={handleStartInterviewClick}
+          onAuthenticationRequired={
+            handleAnalyticsAuthenticationRequired
+          }
+        />
+      </Suspense>
+    </ProtectedRoute>
+  );
+}
+
   // ==========================================
   // HOME PAGE
   // ==========================================
@@ -511,6 +555,13 @@ if (currentPage === "history") {
     >
       History
     </button>
+
+    <button
+  className="nav-analytics-button"
+  onClick={openAnalytics}
+>
+  Analytics
+</button>
 
     <span className="nav-user-name">
       Hi, {user.name}

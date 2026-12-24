@@ -1,6 +1,6 @@
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  "http://localhost:3000"
+  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.PROD ? "" : "http://localhost:3000")
 ).replace(/\/+$/, "");
 
 // ==========================================
@@ -17,7 +17,23 @@ async function handleResponse(response) {
     );
     error.status = response.status;
     throw error;
-  }
+  }if (response.status === 429) {
+  const retryAfter = response.headers.get("Retry-After");
+
+  const message =
+    data?.message ||
+    "Too many requests. Please try again later.";
+
+  const error = new Error(
+    retryAfter && /^\d+$/.test(retryAfter)
+      ? `${message} Retry in ${retryAfter} seconds.`
+      : message
+  );
+
+  error.status = 429;
+
+  throw error;
+}
   if (!response.ok) {
     const error = new Error(
       data?.message ||
@@ -84,7 +100,7 @@ async function postRequest(
 export async function getQuestions(role, signal) {
   const response = await fetch(
     `${API_BASE_URL}/api/questions?role=${encodeURIComponent(role)}`,
-    { signal }
+    { signal, credentials: "include" }
   );
 
   const data = await handleResponse(response);
@@ -163,7 +179,7 @@ export async function getAssessment(
       answer,
     },
 
-    120000,
+    135000,
 
     "Answer assessment"
   );

@@ -553,7 +553,6 @@ export async function getPerformanceAnalytics(
       "Performance analytics retrieval failed:",
       {
         name: error.name,
-        message: error.message,
         code: error.code,
       }
     );

@@ -2,6 +2,11 @@
 import time
 import httpx
 
+try:
+    import httpx2
+except ImportError:
+    httpx2 = None
+
 from typing import TypeVar, Callable
 
 from google import genai
@@ -16,6 +21,14 @@ from .config import (
     GEMINI_TIMEOUT,
     logger,
 )
+
+
+TIMEOUT_ERRORS = (httpx.TimeoutException, TimeoutError)
+TRANSPORT_ERRORS = (httpx.TransportError,)
+
+if httpx2 is not None:
+    TIMEOUT_ERRORS += (httpx2.TimeoutException,)
+    TRANSPORT_ERRORS += (httpx2.TransportError,)
 
 
 # ==========================================
@@ -162,10 +175,7 @@ def generate_structured_response(
                     "Gemini API request failed."
                 ) from error
 
-        except (
-            httpx.TimeoutException,
-            TimeoutError,
-        ) as error:
+        except TIMEOUT_ERRORS as error:
 
             last_error = error
 
@@ -176,7 +186,7 @@ def generate_structured_response(
                 time.perf_counter() - start_time,
             )
 
-        except httpx.TransportError as error:
+        except TRANSPORT_ERRORS as error:
 
             last_error = error
 
@@ -206,7 +216,7 @@ def generate_structured_response(
 
     if isinstance(
         last_error,
-        (httpx.TimeoutException, TimeoutError),
+        TIMEOUT_ERRORS,
     ) or (
         isinstance(last_error, errors.APIError)
         and last_error.code in {408, 504}

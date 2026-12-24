@@ -1,7 +1,9 @@
 import time
 
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import Depends
+from fastapi.responses import JSONResponse
+from app.security import require_service_key
 
 from .config import (
     APP_VERSION,
@@ -55,13 +57,6 @@ app = FastAPI(
 # CORS CONFIGURATION
 # ==========================================
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
 # ==========================================
@@ -91,6 +86,18 @@ def health_check():
     }
 
 
+@app.get("/ready")
+def readiness_check():
+    ready = client is not None
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={
+            "status": "ready" if ready else "not_ready",
+            "provider_configured": ready,
+        },
+    )
+
+
 # ==========================================
 # ASSESSMENT ENDPOINT
 # ==========================================
@@ -98,6 +105,7 @@ def health_check():
 @app.post(
     "/assess",
     response_model=AssessmentResponse,
+    dependencies=[Depends(require_service_key)],
     tags=["Assessment"],
 )
 def assess_answer(
@@ -178,6 +186,7 @@ def assess_answer(
 @app.post(
     "/generate-questions",
     response_model=QuestionGenerationResponse,
+    dependencies=[Depends(require_service_key)],
     tags=["Question Generation"],
 )
 def generate_questions(

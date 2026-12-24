@@ -6,7 +6,7 @@ async function connectDatabase() {
 
     console.log("Connected to MongoDB Atlas");
   } catch (error) {
-    console.error("MongoDB connection error:", error.message);
+    console.error("MongoDB connection error:", error.name, error.code ?? "");
 
     throw error;
   }

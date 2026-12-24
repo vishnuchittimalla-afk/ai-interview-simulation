@@ -242,10 +242,9 @@ const interviewSessionSchema = new mongoose.Schema(
 // DATABASE INDEXES
 // ==========================================
 
-// Prevent the same individual assessment
-// from being assigned to multiple sessions.
-
-interviewSessionSchema.index(
+// Prevent an assessment from belonging
+// to multiple interview sessions.
+  interviewSessionSchema.index(
   {
     "attempts.attemptId": 1,
   },
@@ -254,12 +253,53 @@ interviewSessionSchema.index(
   }
 );
 
-// Support chronological history queries.
 
-interviewSessionSchema.index({
-  userId:1,
-  createdAt: -1,
-});
+// Newest and oldest interview history.
+
+interviewSessionSchema.index(
+  {
+    userId: 1,
+    status: 1,
+    createdAt: -1,
+    _id: -1,
+  },
+  {
+    name: "history_by_date",
+  }
+);
+
+
+// Highest-scoring interviews.
+
+interviewSessionSchema.index(
+  {
+    userId: 1,
+    status: 1,
+    overallScore: -1,
+    createdAt: -1,
+    _id: -1,
+  },
+  {
+    name: "history_highest_score",
+  }
+);
+
+
+// Lowest-scoring interviews.
+
+interviewSessionSchema.index(
+  {
+    userId: 1,
+    status: 1,
+    overallScore: 1,
+    createdAt: -1,
+    _id: -1,
+  },
+  {
+    name: "history_lowest_score",
+  }
+);
+
 
 // ==========================================
 // EXPORT MODEL

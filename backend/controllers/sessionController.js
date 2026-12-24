@@ -558,8 +558,6 @@ if (
 
     console.error("Name:", error.name);
 
-    console.error("Message:", error.message);
-
     console.error("Code:", error.code);
 
     // Duplicate database index violation.

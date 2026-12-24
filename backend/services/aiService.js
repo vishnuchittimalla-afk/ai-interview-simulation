@@ -14,6 +14,17 @@ export class AIServiceError extends Error {
 // ==========================================
 
 export async function callAIService(endpoint, payload) {
+  const serviceKey = process.env.AI_SERVICE_KEY;
+
+if (
+  typeof serviceKey !== "string" ||
+  Buffer.byteLength(serviceKey, "utf8") < 32
+) {
+  throw new AIServiceError(
+    "AI service configuration is invalid.",
+    503
+  );
+}
   const baseUrl = (
     process.env.AI_SERVICE_URL ||
     "http://127.0.0.1:8000"
@@ -42,6 +53,7 @@ export async function callAIService(endpoint, payload) {
 
         headers: {
           "Content-Type": "application/json",
+          "X-Internal-API-Key": serviceKey,
         },
 
         body: JSON.stringify(payload),

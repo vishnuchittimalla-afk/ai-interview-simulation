@@ -5,7 +5,11 @@ import {
   getSessionById,
   getInterviewHistory,
 } from "../controllers/sessionController.js";
-
+import {
+  sessionCreationLimiter,
+  sessionRetrievalLimiter,
+  historyLimiter,
+} from "../middleware/rateLimitMiddleware.js";
 import {
   requireAuth,
 } from "../middleware/authMiddleware.js";
@@ -27,26 +31,19 @@ router.use(requireAuth);
 
 router.post(
   "/",
+  sessionCreationLimiter,
   createSession
 );
 
-
-// ==========================================
-// GET INTERVIEW HISTORY
-// ==========================================
-
 router.get(
   "/",
+  historyLimiter,
   getInterviewHistory
 );
 
-
-// ==========================================
-// GET SPECIFIC INTERVIEW SESSION
-// ==========================================
-
 router.get(
   "/:id",
+  sessionRetrievalLimiter,
   getSessionById
 );
 

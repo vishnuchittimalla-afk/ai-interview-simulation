@@ -73,10 +73,7 @@ class AssessmentRequest(BaseModel):
         max_length=100,
     )
 
-    difficulty: str = Field(
-        min_length=2,
-        max_length=30,
-    )
+    difficulty: Difficulty
 
     question: str | None = Field(
         default=None,

@@ -4,6 +4,13 @@ import logging
 from dotenv import load_dotenv
 load_dotenv()
 
+AI_SERVICE_KEY = os.getenv("AI_SERVICE_KEY", "")
+
+if len(AI_SERVICE_KEY.encode("utf-8")) < 32:
+    raise RuntimeError(
+        "AI_SERVICE_KEY must contain at least 32 bytes."
+    )
+
 # ==========================================
 # GEMINI CONFIGURATION
 # ==========================================

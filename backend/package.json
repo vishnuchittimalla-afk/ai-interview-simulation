@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon server.js",
+    "dev": "node --watch server.js",
     "start": "node server.js",
-    "test":"node --test tests/app.test.js"
+    "test": "node --test tests/app.test.js"
   },
   "keywords": [],
   "author": "Vishnu",
@@ -22,8 +22,5 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
   }
 }

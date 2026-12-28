@@ -1,0 +1,495 @@
+{
+  "info": {
+    "name": "InterviewAI — Local API reference",
+    "description": "Manual requests for the Express and FastAPI APIs. Defaults to local development. Use an isolated test database; registration, assessment and session requests write data, and AI requests can consume provider quota. Run individual requests, not the whole collection. Set private environment variables for credentials and internal key. Cookie jar handles the JWT; do not disable cookies. See docs/API.md for the workflow. All example data is synthetic.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "Express API origin without trailing slash"
+    },
+    {
+      "key": "frontend_origin",
+      "value": "http://localhost:5173",
+      "type": "string",
+      "description": "Exact FRONTEND_URL; required on POST"
+    },
+    {
+      "key": "ai_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string",
+      "description": "FastAPI origin without trailing slash"
+    },
+    {
+      "key": "test_name",
+      "value": "Local API Test",
+      "type": "string",
+      "description": "Synthetic account name"
+    },
+    {
+      "key": "test_email",
+      "value": "",
+      "type": "string",
+      "description": "Set privately to a unique local test address"
+    },
+    {
+      "key": "test_password",
+      "value": "",
+      "type": "string",
+      "description": "Set privately to a unique local test password (12+ characters, <=72 UTF-8 bytes)"
+    },
+    {
+      "key": "internal_key",
+      "value": "",
+      "type": "string",
+      "description": "Use a private environment variable matching the local AI_SERVICE_KEY; never export a real key"
+    },
+    {
+      "key": "attempt1_id",
+      "value": "",
+      "type": "string",
+      "description": "ID returned by assessment for question 1"
+    },
+    {
+      "key": "attempt2_id",
+      "value": "",
+      "type": "string",
+      "description": "ID returned by assessment for question 2"
+    },
+    {
+      "key": "attempt3_id",
+      "value": "",
+      "type": "string",
+      "description": "ID returned by assessment for question 3"
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "type": "string",
+      "description": "ID returned by completed session"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Express health",
+      "description": "Read-only endpoints.",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/health",
+            "description": "Expected 200."
+          }
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/ready",
+            "description": "Expected 200 when MongoDB is connected, otherwise 503."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication",
+      "description": "Register once in an isolated database, then log in. Run logout last, not immediately after login.",
+      "item": [
+        {
+          "name": "Register test account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "description": "Writes a new user; expected 201. Set test_email and test_password privately first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{test_name}}\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.body.update({mode: \"raw\", raw: JSON.stringify({ name: pm.variables.get(\"test_name\") || \"\", email: pm.variables.get(\"test_email\") || \"\", password: pm.variables.get(\"test_password\") || \"\" })});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "description": "Expected 200; Postman stores the Set-Cookie automatically when its cookie jar is enabled.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.body.update({mode: \"raw\", raw: JSON.stringify({ email: pm.variables.get(\"test_email\") || \"\", password: pm.variables.get(\"test_password\") || \"\" })});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me",
+            "description": "Expected 200 after login; 401 unauthenticated."
+          }
+        },
+        {
+          "name": "Logout (run last)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/logout",
+            "description": "Expected 200; clear authentication cookie. Run after your interview workflow."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Interview questions and assessment",
+      "description": "Use logged-in cookies. AI requests may consume provider quota.",
+      "item": [
+        {
+          "name": "Legacy question bank",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/questions?role=Frontend%20Developer",
+            "description": "Expected 200."
+          }
+        },
+        {
+          "name": "Generate 3 questions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/questions/generate",
+            "description": "Expected 200. Note returned question IDs, skills and text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Software Development Engineer\",\n  \"skills\": [\n    \"Java\",\n    \"DBMS\"\n  ],\n  \"difficulty\": \"Intermediate\",\n  \"question_count\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Assess one answer (repeat for each question)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/assessments",
+            "description": "Expected 201. Edit the request body for each actual question/answer. Save its returned id into attempt1_id, attempt2_id or attempt3_id in order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Software Development Engineer\",\n  \"difficulty\": \"Intermediate\",\n  \"question\": \"Explain the contract between equals() and hashCode().\",\n  \"answer\": \"Equal objects must have equal hash codes. Unequal objects can share a hash code. Override both methods consistently for hash based collections.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Sessions and analytics",
+      "description": "Create a session only after all three attempts have been persisted for the logged-in user.",
+      "item": [
+        {
+          "name": "Complete interview session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sessions",
+            "description": "Expected 201 (or 200 for matching retry). Set all three attempt IDs, edit skill labels to the generated question order, and set durationSeconds. Store returned session id as session_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Software Development Engineer\",\n  \"skills\": [\n    \"Java\",\n    \"DBMS\"\n  ],\n  \"difficulty\": \"Intermediate\",\n  \"questionCount\": 3,\n  \"durationSeconds\": 240,\n  \"attempts\": [\n    {\n      \"attemptId\": \"{{attempt1_id}}\",\n      \"questionId\": 1,\n      \"skill\": \"Java\"\n    },\n    {\n      \"attemptId\": \"{{attempt2_id}}\",\n      \"questionId\": 2,\n      \"skill\": \"DBMS\"\n    },\n    {\n      \"attemptId\": \"{{attempt3_id}}\",\n      \"questionId\": 3,\n      \"skill\": \"Java\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Interview history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sessions?page=1&limit=10&sort=newest",
+            "description": "Expected 200; optional filters role, skill and difficulty."
+          }
+        },
+        {
+          "name": "Session detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sessions/{{session_id}}",
+            "description": "Expected 200. Set session_id to your saved interview ID."
+          }
+        },
+        {
+          "name": "Performance analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/analytics",
+            "description": "Expected 200 for the logged-in user."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Internal FastAPI (optional)",
+      "description": "Direct AI POSTs use an internal key and incur provider usage; do not use the browser cookie as service authentication.",
+      "item": [
+        {
+          "name": "NLP health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ai_url}}/health",
+            "description": "Expected 200."
+          }
+        },
+        {
+          "name": "NLP readiness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ai_url}}/ready",
+            "description": "Expected 200 if configured, 503 otherwise."
+          }
+        },
+        {
+          "name": "Generate questions directly",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Internal-API-Key",
+                "value": "{{internal_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ai_url}}/generate-questions",
+            "description": "Expected 200; set internal_key privately. Returns structured questions; does not persist them.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Software Development Engineer\",\n  \"skills\": [\n    \"Java\",\n    \"DBMS\"\n  ],\n  \"difficulty\": \"Intermediate\",\n  \"question_count\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Assess answer directly",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Internal-API-Key",
+                "value": "{{internal_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{ai_url}}/assess",
+            "description": "Expected 200; returns snake_case scoring fields. No MongoDB write.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Software Development Engineer\",\n  \"difficulty\": \"Intermediate\",\n  \"question\": \"Explain the contract between equals() and hashCode().\",\n  \"answer\": \"Equal objects must have equal hash codes. Unequal objects can share a hash code. Override both methods consistently for hash based collections.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

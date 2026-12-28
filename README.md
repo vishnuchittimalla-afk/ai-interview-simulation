@@ -276,6 +276,14 @@ Interview, history and analytics endpoints require authentication. State-changin
 
 The two AI POST endpoints require an `X-Internal-API-Key` header matching the service's configured key. This server-to-server credential is not a browser authentication token. Interactive OpenAPI documentation is available locally at http://127.0.0.1:8000/docs.
 
+For detailed endpoint specifications, authentication,
+request and response examples, and testing instructions,
+see the [API Documentation](docs/API.md).
+
+A [Postman Collection](docs/postman/InterviewAI.postman_collection.json)
+is also available for manual API testing.
+
+
 ## Testing
 
 The project has separate regression suites for the frontend, application API and AI service. The test suites use controlled dependencies and fixtures instead of requiring live user accounts or consuming Gemini quota.

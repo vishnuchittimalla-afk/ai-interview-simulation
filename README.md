@@ -39,6 +39,10 @@ Preparing for technical interviews is difficult without consistent feedback on w
 
 The browser communicates with the Express application API. Express manages authentication, validation, data persistence and session aggregation. The separate FastAPI service handles AI question generation and answer assessment.
 
+For detailed system design, database relationships,
+interview workflow, and sequence diagrams, see
+[Architecture Documentation](docs/ARCHITECTURE.md).
+
 ```mermaid
 flowchart LR
     U[Candidate] --> FE[React frontend]

@@ -362,6 +362,20 @@ The web service uses the compiled frontend from `frontend/dist/`. Keep the produ
 - Multi-user load, broader prompt-injection robustness and production-scale reliability require further validation.
 - Future improvements could include a larger human-reviewed evaluation dataset, accessibility testing and operational monitoring.
 
+## Application screenshots
+
+The following screenshots show the actual application interface with illustrative, synthetic local demo data.
+
+| Interview setup | Interview simulation |
+| --- | --- |
+| ![Interview setup](docs/screenshots/03-setup.png) | ![Interview question](docs/screenshots/04-interview.png) |
+
+| Results | Performance analytics |
+| --- | --- |
+| ![Interview results](docs/screenshots/05-results.png) | ![Performance analytics](docs/screenshots/08-analytics.png) |
+
+[Full demo and screenshot guide](docs/DEMO.md)
+
 ---
 
 Developed as a computer science engineering mini-project focused on full-stack software development, NLP/LLM integration and interview preparation.
